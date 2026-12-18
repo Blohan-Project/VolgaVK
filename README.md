@@ -1,22 +1,15 @@
-# AetherVK 0.4
+# AetherVK
 
-Основа https://github.com/JimVulkan/mali-panvk/commit/f43437501d8cd8c0733327adaf87d818d86ce64b
-Сохранены лицензии и уведомления Mesa. Варианты используют профиль Balanced по умолчанию. Основные изменения относительно 0.3 — сборка X11 с резервным выводом PutImage без SysV SHM, упаковка Wayland и GameHub, диагностика HAL и тест D3D11. Полноценная проверка на устройстве ещё требуется. Инструкция в smoke/README-RU.txt.
+Экспериментальная сборка Vulkan для Android ARM64 на основе [JimVulkan/mali-panvk](https://github.com/JimVulkan/mali-panvk/commit/f43437501d8cd8c0733327adaf87d818d86ce64b). Профили разработаны для Mali-G615 MC6 и G720 MC8.
 
-Linux x86_64. Установи зависимости из mali-panvk-main/README.md, dpkg-deb, patchelf, JDK 21 и SDK Android. Укажи ANDROID_NDK_HOME для NDK r29, добавь toolchains/llvm/prebuilt/linux-x86_64/bin из NDK в PATH для llvm-strip на этапе упаковки. Команды из корня проекта.
+[Сборка](BUILD.md) · [Тест Winlator](smoke/README-RU.txt) · [Лицензии](mali-panvk-main/THIRD_PARTY_NOTICES.md)
 
-```bash
-bash mali-panvk-main/build.sh
-python3 tx.py
-bash mali-panvk-main/build-x.sh
-bash mali-panvk-main/build-wayland.sh
-cp mali-panvk-main/dist/AetherVK-0.4-{Android,Wayland}.zip .
-export BT=/path/to/android-sdk/build-tools/35.0.0
-export API=/path/to/android-sdk/platforms/android-35/android.jar
-export PASS="$(openssl rand -hex 24)"
-bash probe/make.sh
-python3 package4.py
-(cd smoke && MINGW=/usr/x86_64-w64-mingw32 bash build.sh)
-```
+| Тег | Содержание |
+| --- | --- |
+| v0.1 | Android HAL, диагностическое приложение, профиль G720 |
+| v0.3 | G615, режимы ожидания, сравнение вычислений и изображения |
+| v0.4 | Варианты Android, GameHub, X11 и Wayland, тест Direct3D 11 |
 
-Для Windows-теста требуются clang, lld-link и заголовки и библиотеки MinGW-w64. Скрипты сборки требуют сети. Если Termux сменит версии пакетов, обнови termux-index и проверь совместимость. Скрипт APK создаёт собственную тестовую подпись. Ключи не включены.
+Теги восстановлены из архивов исходников. Даты коммитов соответствуют импорту. На MT6897 в версии 0.3 вычисления и тестовый кадр прошли проверку, штатный драйвер оказался быстрее. Запуск игры в Winlator на 0.4 ещё не подтверждён.
+
+Для проверки профилей запусти `bash check.sh`. Для отчёта о сбое укажи модель GPU, версию Android, форк эмулятора, драйвер, DXVK и последний успешный шаг теста. Удали личные данные из логов.
