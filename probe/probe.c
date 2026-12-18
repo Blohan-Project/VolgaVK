@@ -2,6 +2,9 @@
 #define VK_NO_PROTOTYPES
 #include <vulkan/vulkan.h>
 #include <jni.h>
+#ifdef __ANDROID__
+#include <hardware/hwvulkan.h>
+#endif
 #include <stdio.h>
 #include <time.h>
 #include <dlfcn.h>
@@ -53,6 +56,17 @@ JNIEXPORT jstring JNICALL Java_org_aethervk_probe_Main_runTest(JNIEnv *env,jclas
  void (*profile)(int,unsigned*)=custom?dlsym(lib,"aetherProfileV1"):NULL;
  if(custom && !profile)return (*env)->NewStringUTF(env,"Wrong AetherVK build");
  if(profile)profile(mode,NULL);
+#ifdef __ANDROID__
+ hw_device_t *opened=NULL;
+ if(custom){
+   hw_module_t *module=dlsym(lib,"HMI");
+   if(!module || !module->methods || !module->methods->open ||
+      module->methods->open(module,HWVULKAN_DEVICE_0,&opened) || !opened)
+      FAIL("HAL open failed");
+   get=((hwvulkan_device_t*)opened)->GetInstanceProcAddr;
+   if(!get)FAIL("HAL missing GetInstanceProcAddr");
+ }
+#endif
  LOAD(CreateInstance);
  VkApplicationInfo app={T(APPLICATION_INFO),.pApplicationName="AetherVK Test",.apiVersion=VK_API_VERSION_1_1};
  VkInstanceCreateInfo ic={T(INSTANCE_CREATE_INFO),.pApplicationInfo=&app};
@@ -87,16 +101,18 @@ JNIEXPORT jstring JNICALL Java_org_aethervk_probe_Main_runTest(JNIEnv *env,jclas
     LOAD(GetPhysicalDeviceFeatures);
     VkPhysicalDeviceFeatures feat;
     GetPhysicalDeviceFeatures(gpu[0],&feat);
-    int robust=0,custom_border=0,swap=0;
+    int nativebuf=0,ahb=0,robust=0,custom_border=0,swap=0;
     if(er==VK_SUCCESS || er==VK_INCOMPLETE) for(uint32_t i=0;i<count;i++){
        const char *e=ext[i].extensionName;
        robust|=!strcmp(e,"VK_EXT_robustness2");
        custom_border|=!strcmp(e,"VK_EXT_custom_border_color");
+       nativebuf|=!strcmp(e,"VK_ANDROID_native_buffer");
+       ahb|=!strcmp(e,"VK_ANDROID_external_memory_android_hardware_buffer");
        swap|=!strcmp(e,"VK_KHR_swapchain");
     }
     size_t off=strlen(name);
-    snprintf(name+off,sizeof(name)-off,"\nBC %u  GS %u  robust2 %d  border %d  swap %d",
-             feat.textureCompressionBC,feat.geometryShader,robust,custom_border,swap);
+    snprintf(name+off,sizeof(name)-off,"\nBC %u  GS %u  robust2 %d  border %d  swap %d\n%s  nativeBuf %d  AHB %d",
+             feat.textureCompressionBC,feat.geometryShader,robust,custom_border,swap,custom?"HAL vk0":"System",nativebuf,ahb);
  }
  VkQueueFamilyProperties families[32];
  count=32;
@@ -184,6 +200,9 @@ done:
    CLEAN(DestroyDevice,dev,NULL);
  }
  if(inst) CLEAN(DestroyInstance,inst,NULL);
+#ifdef __ANDROID__
+ if(opened)opened->close(opened);
+#endif
  char out[960];snprintf(out,sizeof out,"%s\n%s",name,msg);
  return (*env)->NewStringUTF(env,out);
 }

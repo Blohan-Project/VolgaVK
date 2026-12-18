@@ -1479,7 +1479,7 @@ panvk_per_arch(get_physical_device_properties)(
 
    snprintf(properties->driverName, VK_MAX_DRIVER_NAME_SIZE, "panvk");
    snprintf(properties->driverInfo, VK_MAX_DRIVER_INFO_SIZE,
-            "Mesa " PACKAGE_VERSION MESA_GIT_SHA1 " AetherVK 0.3");
+            "Mesa " PACKAGE_VERSION MESA_GIT_SHA1 " AetherVK 0.4");
 
    /* VK_EXT_physical_device_drm */
    if (device->drm.primary_rdev) {

@@ -57,7 +57,7 @@ public class Main extends Activity {
    });
    page=new LinearLayout(this);page.setOrientation(LinearLayout.VERTICAL);
    page.setPadding(dp(18),dp(16),dp(18),dp(32));root.addView(page);setContentView(root);
-   text(page,"A E T H E R   /   V U L K A N     0.3",12,mint,true,6);
+   text(page,"A E T H E R   /   V U L K A N     0.4",12,mint,true,6);
    text(page,"Сравнение GPU",29,white,true,8);
    text(page,device,13,muted,false,4);
    text(page,"Четыре режима, одна нагрузка. Сравни время x1 и отрисовку кадра. Меньше мс — быстрее.",15,white,false,15);
@@ -68,7 +68,7 @@ public class Main extends Activity {
    status=text(page,"",14,mint,true,6);summary=text(page,"",14,white,false,5);
    copy=btn(page,"Скопировать отчёт",0xffc4daf8);
    copy.setOnClickListener(v->{
-     StringBuilder r=new StringBuilder("AetherVK 0.3  "+device+"\n"+prefs.getString("state","")+"\n");
+     StringBuilder r=new StringBuilder("AetherVK 0.4  "+device+"\n"+prefs.getString("state","")+"\n");
      for(int n=0;n<4;n++)r.append("\n").append(names[n]).append("\n").append(saved(n)).append("\n");
      r.append(prefs.getString("diff",""));
      getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("AetherVK",r.toString()));

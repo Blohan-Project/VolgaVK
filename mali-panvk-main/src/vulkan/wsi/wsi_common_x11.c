@@ -66,6 +66,10 @@
 #include "wsi_common_queue.h"
 #include "loader/loader_dri_helper_screen.h"
 
+#if defined(__ANDROID__)
+/* Android app processes cannot rely on SysV shared memory. Use PutImage for software presentation. */
+#undef HAVE_SYS_SHM_H
+#endif
 #ifdef HAVE_SYS_SHM_H
 #include <sys/ipc.h>
 #include <sys/shm.h>

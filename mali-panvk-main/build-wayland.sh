@@ -36,7 +36,7 @@ done
 HOSTB=build-host
 if [ ! -f "$HOSTB/build.ninja" ]; then
    meson setup "$HOSTB" \
-      -Dbuildtype=debugoptimized \
+      -Dbuildtype=release \
       -Dmesa-clc=enabled -Dprecomp-compiler=enabled \
       -Dvulkan-drivers=panfrost -Dgallium-drivers= -Dplatforms= -Dllvm=enabled \
       -Dgles1=disabled -Dgles2=disabled -Degl=disabled -Dglx=disabled -Dgbm=disabled \
@@ -44,7 +44,7 @@ if [ ! -f "$HOSTB/build.ninja" ]; then
       -Dallow-fallback-for=libdrm --force-fallback-for=libdrm,expat,zlib \
       -Dlibdrm:default_library=static
 fi
-ninja -C "$HOSTB" src/compiler/clc/mesa_clc src/compiler/spirv/vtn_bindgen2 \
+ninja -j8 -C "$HOSTB" src/compiler/clc/mesa_clc src/compiler/spirv/vtn_bindgen2 \
    src/panfrost/clc/panfrost_compile
 mkdir -p "$HOSTB/bin"
 cp "$HOSTB/src/compiler/clc/mesa_clc" "$HOSTB/src/compiler/spirv/vtn_bindgen2" \
@@ -65,7 +65,7 @@ SYSROOT="$BUILD/termux"
 TPREFIX="$SYSROOT/data/data/com.termux/files/usr"
 
 fetch() {
-   curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors "$1" -o "$2" || die "download failed: $1"
+   curl -fsSL --retry 2 --retry-delay 2 --retry-all-errors "$1" -o "$2" || die "download failed: $1"
 }
 
 if [ ! -e "$TPREFIX/lib/libwayland-client.so" ] || [ ! -x "$TPREFIX/opt/libwayland/cross/bin/wayland-scanner" ]; then
@@ -121,13 +121,13 @@ if [ ! -f "$BUILD/build.ninja" ]; then
    # The options of build.sh plus the Wayland platform. android-strict=false (as in build.sh) is
    # required: strict mode hides VK_KHR_wayland_surface.
    meson setup "$BUILD" --cross-file "$BUILD/cross.ini" \
-      -Dbuildtype=debugoptimized -Db_ndebug=true \
+      -Dbuildtype=release -Db_ndebug=true \
       -Dplatforms=android,wayland -Dplatform-sdk-version=31 -Dandroid-stub=true -Dandroid-strict=false \
       -Dandroid-libbacktrace=disabled \
       -Dvulkan-drivers=panfrost -Dgallium-drivers= -Dvulkan-layers= -Dtools= -Dvideo-codecs= \
       -Dxclipse-gralloc-deps="$GRALLOC_DEPS" \
       -Dmesa-clc=system -Dprecomp-compiler=system \
-      -Dllvm=disabled -Dzstd=disabled -Dlmsensors=disabled -Dperfetto=false \
+      -Dllvm=disabled -Dspirv-tools=disabled -Dzstd=disabled -Dlmsensors=disabled -Dperfetto=false \
       -Dglx=disabled -Dgbm=disabled -Degl=disabled -Dgles1=disabled -Dgles2=disabled \
       -Dallow-fallback-for=libdrm,perfetto --force-fallback-for=expat,libdrm,zlib \
       -Dlibdrm:default_library=static -Dexpat:default_library=static -Dzlib:default_library=static
@@ -135,7 +135,7 @@ else
    meson configure "$BUILD" -Dxclipse-gralloc-deps="$GRALLOC_DEPS"
 fi
 
-ninja -C "$BUILD" src/panfrost/vulkan/libvulkan_panfrost.so
+ninja -j8 -C "$BUILD" src/panfrost/vulkan/libvulkan_panfrost.so
 
 # Stage: the driver under the only file name Bannerlator's Wayland importer accepts, the bundled
 # libraries next to it, all finding each other through $ORIGIN.

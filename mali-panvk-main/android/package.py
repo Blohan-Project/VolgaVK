@@ -72,10 +72,10 @@ def main():
         'schemaVersion': 1,
         # Launchers (Winlator, Bannerlator) install a driver into a directory named after this:
         # no path separators, or the install is left behind as "tmp".
-        'name': 'AetherVK 0.3 Mali ' + ('Fast' if fast else 'Balanced'),
+        'name': 'AetherVK 0.4 Mali ' + ('Fast' if fast else 'Balanced'),
         'description': 'Experimental PanVK kbase for G615 MC6 and G720 MC8. Adaptive completion polling.',
         'author': 'AetherVK based on JimVulkan and Mesa',
-        'packageVersion': "3",
+        'packageVersion': "4",
         'vendor': 'Mesa',
         'driverVersion': vulkan,
         'minApi': 31,
@@ -83,7 +83,7 @@ def main():
     }
 
     os.makedirs(out_dir, exist_ok=True)
-    zip_path = os.path.join(out_dir, 'AetherVK-0.3-Mali' + ('-Fast' if fast else '') + '.zip')
+    zip_path = os.path.join(out_dir, 'AetherVK-0.4-Android' + ('-Fast' if fast else '') + '.zip')
     with zipfile.ZipFile(zip_path, 'w', zipfile.ZIP_DEFLATED) as z:
         z.writestr('meta.json', json.dumps(meta, indent=2) + '\n')
         z.write(lib, 'libvulkan_panfrost.so')

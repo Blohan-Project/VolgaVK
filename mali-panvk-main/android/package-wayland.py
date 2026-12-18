@@ -71,11 +71,11 @@ def main():
 
     meta = {
         'schemaVersion': 1,
-        'name': 'PanVK Mali Wayland (Mesa %s%s)' % (mesa_version, suffix),
+        'name': 'AetherVK 0.4 Wayland',
         'description': ('PanVK for Mali Bifrost and Valhall GPUs (kbase), based on Mesa %s, for Bannerlator: import it '
                         'as a GPU driver and as the Wayland game driver.') % mesa_version,
-        'author': 'JimVulkan',
-        'packageVersion': count,
+        'author': 'AetherVK based on JimVulkan and Mesa',
+        'packageVersion': '4',
         'vendor': 'Mesa',
         'driverVersion': vulkan,
         'minApi': 31,
@@ -89,7 +89,7 @@ def main():
         notice += '\n%s\n%s\n\n%s\n' % (name, '-' * len(name), text)
 
     os.makedirs(out_dir, exist_ok=True)
-    zip_path = os.path.join(out_dir, 'mali-panvk-wayland-%s%s.zip' % (mesa_version, suffix))
+    zip_path = os.path.join(out_dir, 'AetherVK-0.4-Wayland.zip')
     with zipfile.ZipFile(zip_path, 'w', zipfile.ZIP_DEFLATED) as z:
         z.writestr('meta.json', json.dumps(meta, indent=2) + '\n')
         for name in [DRIVER] + LIBS:

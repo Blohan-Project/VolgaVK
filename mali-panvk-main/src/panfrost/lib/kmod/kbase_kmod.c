@@ -3004,7 +3004,7 @@ pan_kmod_kbase_csf_group_create(struct pan_kmod_dev *dev, unsigned nr_queues,
       goto err_free_seq;
    }
    g->handle = gc.out.group_handle;
-   mesa_logi("AetherVK 0.3 GPU=%08" PRIx64 " present=%" PRIx64
+   mesa_logi("AetherVK 0.4 GPU=%08" PRIx64 " present=%" PRIx64
              " compute=%" PRIx64 "/%u fragment=%" PRIx64 "/%u mode=%u",
              (uint64_t)dev->props.gpu_id, (uint64_t)dev->props.shader_present,
              compute_mask, (unsigned)max_compute, fragment_mask, (unsigned)max_fragment,

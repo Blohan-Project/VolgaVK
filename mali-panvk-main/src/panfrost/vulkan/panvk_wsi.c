@@ -67,7 +67,7 @@ panvk_wsi_init(struct panvk_physical_device *physical_device)
     * dma-buf get CPU-image swapchains (PutImage, wl_shm) instead of no presentation at all;
     * MESA_VK_WSI_DEBUG=sw forces them everywhere. */
    if (pan_kmod_dev_is_kbase(physical_device->kmod.dev)) {
-#if !DETECT_OS_ANDROID
+#if !DETECT_OS_ANDROID || defined(VK_USE_PLATFORM_XCB_KHR)
       physical_device->wsi_device.x11_sw_fallback = true;
 #endif
       physical_device->wsi_device.wl_sw_fallback = true;
