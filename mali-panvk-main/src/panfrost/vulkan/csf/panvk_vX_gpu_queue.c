@@ -581,7 +581,7 @@ init_subqueue(struct panvk_gpu_queue *queue, enum panvk_subqueue_id subqueue)
       };
       cs_builder_fini(&b);
       const uint64_t seq =
-         pan_kmod_kbase_csf_submit(queue->kbase_group, &call, 1, 0, 0, NULL, NULL);
+         pan_kmod_kbase_csf_submit(queue->kbase_group, &call, 1, 0, 0, false, NULL, NULL);
       if (!seq || !pan_kmod_kbase_csf_wait(queue->kbase_group, seq, INT64_MAX) ||
           pan_kmod_kbase_csf_group_faulted(queue->kbase_group))
          return panvk_errorf(dev->vk.physical, VK_ERROR_INITIALIZATION_FAILED,
@@ -1593,11 +1593,15 @@ panvk_queue_submit_kbase(struct panvk_gpu_queue *queue, struct vk_queue_submit *
          container_of(vk_submit->command_buffers[i], struct panvk_cmd_buffer, vk);
 
    const unsigned max_calls = PANVK_SUBQUEUE_COUNT * (1 + nr_cmdbufs);
-   struct pan_kmod_kbase_cs_call *calls = malloc(max_calls * sizeof(*calls));
+   /* The command list is consumed synchronously by csf_submit. Only
+    * completion data must survive the call. Avoid hot-path heap churn. */
+   struct pan_kmod_kbase_cs_call local[12];
+   struct pan_kmod_kbase_cs_call *calls = max_calls <= ARRAY_SIZE(local)
+      ? local : malloc(max_calls * sizeof(*calls));
    struct panvk_kbase_csf_done *d =
       malloc(sizeof(*d) + vk_submit->signal_count * sizeof(uint32_t));
    if (!calls || !d) {
-      free(calls);
+      if (calls != local) free(calls);
       free(d);
       if (refresh)
          panvk_per_arch(bc_emu_refresh_end)(dev, refresh, NULL, 0);
@@ -1649,8 +1653,9 @@ panvk_queue_submit_kbase(struct panvk_gpu_queue *queue, struct vk_queue_submit *
    const uint64_t seq =
       pan_kmod_kbase_csf_submit(queue->kbase_group, calls, nr_calls,
                                 BITFIELD_MASK(PANVK_SUBQUEUE_COUNT), wait_seq,
+                                !vk_submit->wait_count && !nr_cmdbufs && vk_submit->signal_count,
                                 panvk_kbase_csf_done, d);
-   free(calls);
+   if (calls != local) free(calls);
    if (refresh)
       panvk_per_arch(bc_emu_refresh_end)(dev, refresh, queue->kbase_group, seq);
    if (!seq) {

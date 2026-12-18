@@ -19,5 +19,5 @@ zip -q unsigned.apk classes.dex lib/arm64-v8a/*.so assets/NOTICE.txt
 if [ ! -e local.p12 ]; then
  keytool -genkeypair -alias test -keystore local.p12 -storepass "$PASS" -keyalg RSA -keysize 3072 -validity 3650 -dname CN=AetherVK
 fi
-"$BT/apksigner" sign --ks local.p12 --ks-pass env:PASS --out ../AetherVK-Test-0.1.apk aligned.apk
-"$BT/apksigner" verify --verbose ../AetherVK-Test-0.1.apk
+"$BT/apksigner" sign --ks local.p12 --ks-pass env:PASS --out ../AetherVK-Test-0.3.apk aligned.apk
+"$BT/apksigner" verify --verbose ../AetherVK-Test-0.3.apk

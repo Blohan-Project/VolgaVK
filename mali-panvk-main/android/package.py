@@ -67,14 +67,15 @@ def main():
     count = git('rev-list', '--count', 'HEAD') or '1'
     suffix = '-' + commit if commit else ''
 
+    fast = '#define AETHER_DEFAULT 2' in open(os.path.join(ROOT, 'src/panfrost/lib/kmod/aethervk.h')).read()
     meta = {
         'schemaVersion': 1,
         # Launchers (Winlator, Bannerlator) install a driver into a directory named after this:
         # no path separators, or the install is left behind as "tmp".
-        'name': 'AetherVK 0.1 G720 MC8',
-        'description': 'Experimental PanVK kbase for Mali-G720 MC8. Adaptive completion polling.',
+        'name': 'AetherVK 0.3 Mali ' + ('Fast' if fast else 'Balanced'),
+        'description': 'Experimental PanVK kbase for G615 MC6 and G720 MC8. Adaptive completion polling.',
         'author': 'AetherVK based on JimVulkan and Mesa',
-        'packageVersion': count,
+        'packageVersion': "3",
         'vendor': 'Mesa',
         'driverVersion': vulkan,
         'minApi': 31,
@@ -82,7 +83,7 @@ def main():
     }
 
     os.makedirs(out_dir, exist_ok=True)
-    zip_path = os.path.join(out_dir, 'AetherVK-0.1-G720-MC8.zip')
+    zip_path = os.path.join(out_dir, 'AetherVK-0.3-Mali' + ('-Fast' if fast else '') + '.zip')
     with zipfile.ZipFile(zip_path, 'w', zipfile.ZIP_DEFLATED) as z:
         z.writestr('meta.json', json.dumps(meta, indent=2) + '\n')
         z.write(lib, 'libvulkan_panfrost.so')

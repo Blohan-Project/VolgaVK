@@ -188,7 +188,7 @@ struct pan_kmod_kbase_cs_call {
  * sequence number, 0 if nothing was submitted (done has not run then). */
 uint64_t pan_kmod_kbase_csf_submit(struct pan_kmod_kbase_csf_group *group,
                                    const struct pan_kmod_kbase_cs_call *calls, unsigned nr_calls,
-                                   uint32_t signal_queue_mask, uint64_t wait_seq,
+                                   uint32_t signal_queue_mask, uint64_t wait_seq, bool marker,
                                    pan_kmod_kbase_done_cb done, void *data);
 
 /* Waits for the submission seq (0: the latest) to complete. False on timeout. */

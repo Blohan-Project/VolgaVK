@@ -2574,6 +2574,7 @@ struct kbase_csf_dev {
    int wake_fd; /* eventfd, -1 if none */
    /* KBASE_CSF_FLUSH_EVERY_CALL=1: clean+invalidate before every CALL, not once per queue. */
    bool flush_every_call;
+   unsigned aether_mode;
    bool thread_started, stop;
    /* The KCPU queue the submission fences come from (pan_kmod_kbase_csf_fence_fd). */
    bool kcpu_created;
@@ -2657,6 +2658,21 @@ pan_kmod_kbase_frag_slot_writes(const struct pan_kmod_dev *dev)
           (container_of(dev, struct kbase_kmod_dev, base)->js0_features & (1u << 2));
 }
 
+/* The tester sets a mode before creating a device. Running devices retain
+ * their own policy. Counters are only enabled by the test entry point. */
+static int av_override = -1;
+static unsigned av_metrics[6];
+PUBLIC void aetherProfileV1(int mode, unsigned *out);
+PUBLIC void
+aetherProfileV1(int mode, unsigned *out)
+{
+   if (mode >= 0 && mode <= 2)
+      p_atomic_set(&av_override, mode);
+   if (out)
+      for (unsigned i = 0; i < ARRAY_SIZE(av_metrics); ++i)
+         out[i] = p_atomic_read(&av_metrics[i]);
+}
+
 static bool
 kbase_csf_dev_init(struct kbase_kmod_dev *kdev)
 {
@@ -2702,6 +2718,13 @@ kbase_csf_dev_init(struct kbase_kmod_dev *kdev)
     * works, at its polling intervals. */
    c->wake_fd = eventfd(0, EFD_NONBLOCK | EFD_CLOEXEC);
    c->flush_every_call = debug_get_bool_option("KBASE_CSF_FLUSH_EVERY_CALL", false);
+   bool target = aether_mc6(kdev->base.props.gpu_id,kdev->base.props.shader_present) ||
+                 aether_mc8(kdev->base.props.gpu_id,kdev->base.props.shader_present);
+   int mode = p_atomic_read(&av_override);
+   if (mode < 0)
+      mode = debug_get_num_option("AETHERVK_MODE", AETHER_DEFAULT);
+   c->aether_mode = target && debug_get_bool_option("AETHERVK_ADAPTIVE",true) &&
+                    mode >= 0 && mode <= 2 ? (unsigned)mode : 0;
    kdev->csfq = c;
    return true;
 }
@@ -2790,8 +2813,9 @@ kbase_csf_thread(void *arg)
    struct kbase_csf_dev *c = kdev->csfq;
    /* KBASE_CSF_DEBUG=1: the state of every ring about once a second while work is pending. */
    const bool dbg = debug_get_bool_option("KBASE_CSF_DEBUG", false);
-   const bool adaptive = aether_mc8(kdev->base.props.gpu_id, kdev->base.props.shader_present)
-                         && debug_get_bool_option("AETHERVK_ADAPTIVE", true);
+   const bool measure = p_atomic_read(&av_override) >= 0;
+   if (measure) p_atomic_set(&av_metrics[0], c->aether_mode);
+   unsigned misses = 0;
    unsigned completed = 0;
    enum { completion_batch = 64 };
    unsigned polls = 0;
@@ -2813,7 +2837,15 @@ kbase_csf_thread(void *arg)
          {.fd = c->wake_fd, .events = POLLIN},
       };
       const nfds_t npfds = c->wake_fd >= 0 ? 2 : 1;
-      if (poll(pfds, npfds, aether_wait_ms(adaptive, busy, completed, completion_batch)) > 0 && npfds == 2 && (pfds[1].revents & POLLIN)) {
+      const unsigned us = aether_us(c->aether_mode, busy, completed == completion_batch, misses);
+      const struct timespec interval = {.tv_nsec = (long)us * 1000};
+      const int ready = ppoll(pfds, npfds, &interval, NULL);
+      if (ready < 0) {
+         if (errno == EINTR) continue;
+         usleep(1000);
+         pfds[0].revents = pfds[1].revents = 0;
+      }
+      if (ready > 0 && npfds == 2 && (pfds[1].revents & POLLIN)) {
          uint64_t drained;
          while (read(c->wake_fd, &drained, sizeof(drained)) > 0)
             ;
@@ -2891,6 +2923,13 @@ kbase_csf_thread(void *arg)
          if (fin[i].done)
             fin[i].done(fin[i].data, fin_ok[i]);
       }
+      if (measure) {
+         if (busy && !ready && us) p_atomic_inc(&av_metrics[1]);
+         if (n && !ready && us) p_atomic_inc(&av_metrics[2]);
+         if (n) p_atomic_inc(&av_metrics[3]);
+         if (n && (pfds[0].revents & POLLIN)) p_atomic_inc(&av_metrics[4]);
+      }
+      misses = n || !busy ? 0 : MIN2(misses + 1, 6);
       completed = n;
       if (n) {
          pthread_mutex_lock(&c->lock);
@@ -2965,12 +3004,11 @@ pan_kmod_kbase_csf_group_create(struct pan_kmod_dev *dev, unsigned nr_queues,
       goto err_free_seq;
    }
    g->handle = gc.out.group_handle;
-   mesa_logi("AetherVK 0.1 GPU=%08" PRIx64 " present=%" PRIx64
-             " compute=%" PRIx64 "/%u fragment=%" PRIx64 "/%u adaptive=%u",
+   mesa_logi("AetherVK 0.3 GPU=%08" PRIx64 " present=%" PRIx64
+             " compute=%" PRIx64 "/%u fragment=%" PRIx64 "/%u mode=%u",
              (uint64_t)dev->props.gpu_id, (uint64_t)dev->props.shader_present,
              compute_mask, (unsigned)max_compute, fragment_mask, (unsigned)max_fragment,
-             (unsigned)(aether_mc8(dev->props.gpu_id, dev->props.shader_present) &&
-                        debug_get_bool_option("AETHERVK_ADAPTIVE", true)));
+             c->aether_mode);
 
    for (unsigned q = 0; q < nr_queues; q++) {
       struct kbase_csf_ring *r = &g->ring[q];
@@ -3158,7 +3196,7 @@ kbase_csf_emit(struct kbase_csf_ring *r, uint64_t ins)
 uint64_t
 pan_kmod_kbase_csf_submit(struct pan_kmod_kbase_csf_group *g,
                           const struct pan_kmod_kbase_cs_call *calls, unsigned nr_calls,
-                          uint32_t signal_queue_mask, uint64_t wait_seq,
+                          uint32_t signal_queue_mask, uint64_t wait_seq, bool marker,
                           pan_kmod_kbase_done_cb done, void *data)
 {
    struct kbase_kmod_dev *kdev = g->kdev;
@@ -3175,6 +3213,25 @@ pan_kmod_kbase_csf_submit(struct pan_kmod_kbase_csf_group *g,
    while (g->nr_subs == KBASE_CSF_MAX_SUBS && !g->faulted)
       pthread_cond_wait(&c->cond, &c->lock);
    const bool faulted = g->faulted;
+   /* A signal-only marker without waits can share a still-pending
+    * predecessor's full set of queue targets. Give it its own FIFO entry,
+    * callback and sequence so fence export and signal order stay intact.
+    * No sharing across groups or when callbacks are already being drained. */
+   if (!faulted && g->nr_subs && marker) {
+      unsigned tail = (g->first_sub + g->nr_subs) % KBASE_CSF_MAX_SUBS;
+      unsigned prev = (tail + KBASE_CSF_MAX_SUBS - 1) % KBASE_CSF_MAX_SUBS;
+      if (aether_reuse(c->aether_mode, marker, nr_calls, wait_seq, mask, g->subs[prev].mask)) {
+         uint64_t seq = g->next_seq++;
+         g->subs[tail] = g->subs[prev];
+         g->subs[tail].seq = seq;
+         g->subs[tail].done = done;
+         g->subs[tail].data = data;
+         g->nr_subs++;
+         if (p_atomic_read(&av_override) >= 0) p_atomic_inc(&av_metrics[5]);
+         pthread_mutex_unlock(&c->lock);
+         return seq;
+      }
+   }
    /* The submission to wait for, if it is still pending: every queue it signals. */
    uint32_t wait_mask = 0;
    uint64_t wait_target[PAN_KMOD_KBASE_CSF_MAX_QUEUES];

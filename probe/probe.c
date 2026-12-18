@@ -8,6 +8,8 @@
 #include <string.h>
 #include <stdlib.h>
 #include "work.h"
+#include "vs.h"
+#include "fs.h"
 
 static double now_ms(void) {
  struct timespec t;
@@ -23,7 +25,11 @@ static int cmp(const void *a,const void *b){
 #define RUN(f,...) do{VkResult v=f(__VA_ARGS__);if(v!=VK_SUCCESS)FAIL(#f " VkResult %d",v);}while(0)
 #define CLEAN(f,...) do{PFN_vk##f fn=(PFN_vk##f)get(inst,"vk" #f);if(fn)fn(__VA_ARGS__);}while(0)
 #define T(x) .sType=VK_STRUCTURE_TYPE_##x
-JNIEXPORT jstring JNICALL Java_org_aethervk_probe_Main_runTest(JNIEnv *env,jclass cls,jboolean custom) {
+JNIEXPORT jstring JNICALL Java_org_aethervk_probe_Main_runTest(JNIEnv *env,jclass cls,jint mode,jboolean graphics,jbyteArray preview) {
+ int custom=mode>=0;
+ VkImage images[2]={0}; VkDeviceMemory imm[2]={0}; VkImageView views[2]={0};
+ VkRenderPass rp=0;VkFramebuffer fb=0;VkShaderModule frag=0;VkSampler sampler=0;
+ VkQueryPool qp=0; VkFence fence=0;
  char msg[512]="",name[400]="";
  VkInstance inst=NULL;
  VkDevice dev=NULL;
@@ -44,6 +50,9 @@ JNIEXPORT jstring JNICALL Java_org_aethervk_probe_Main_runTest(JNIEnv *env,jclas
  if(!lib)return (*env)->NewStringUTF(env,dlerror());
  PFN_vkGetInstanceProcAddr get=(PFN_vkGetInstanceProcAddr)dlsym(lib,custom?"vk_icdGetInstanceProcAddr":"vkGetInstanceProcAddr");
  if(!get)return (*env)->NewStringUTF(env,"No Vulkan entry point");
+ void (*profile)(int,unsigned*)=custom?dlsym(lib,"aetherProfileV1"):NULL;
+ if(custom && !profile)return (*env)->NewStringUTF(env,"Wrong AetherVK build");
+ if(profile)profile(mode,NULL);
  LOAD(CreateInstance);
  VkApplicationInfo app={T(APPLICATION_INFO),.pApplicationName="AetherVK Test",.apiVersion=VK_API_VERSION_1_1};
  VkInstanceCreateInfo ic={T(INSTANCE_CREATE_INFO),.pApplicationInfo=&app};
@@ -74,12 +83,27 @@ JNIEXPORT jstring JNICALL Java_org_aethervk_probe_Main_runTest(JNIEnv *env,jclas
        break;
     }
  }
+ if(!graphics){
+    LOAD(GetPhysicalDeviceFeatures);
+    VkPhysicalDeviceFeatures feat;
+    GetPhysicalDeviceFeatures(gpu[0],&feat);
+    int robust=0,custom_border=0,swap=0;
+    if(er==VK_SUCCESS || er==VK_INCOMPLETE) for(uint32_t i=0;i<count;i++){
+       const char *e=ext[i].extensionName;
+       robust|=!strcmp(e,"VK_EXT_robustness2");
+       custom_border|=!strcmp(e,"VK_EXT_custom_border_color");
+       swap|=!strcmp(e,"VK_KHR_swapchain");
+    }
+    size_t off=strlen(name);
+    snprintf(name+off,sizeof(name)-off,"\nBC %u  GS %u  robust2 %d  border %d  swap %d",
+             feat.textureCompressionBC,feat.geometryShader,robust,custom_border,swap);
+ }
  VkQueueFamilyProperties families[32];
  count=32;
  GetPhysicalDeviceQueueFamilyProperties(gpu[0],&count,families);
  uint32_t q=0;
- while(q<count && !(families[q].queueFlags&VK_QUEUE_COMPUTE_BIT))q++;
- if(q==count)FAIL("No compute queue");
+ while(q<count && !(families[q].queueFlags&(graphics?VK_QUEUE_GRAPHICS_BIT:VK_QUEUE_COMPUTE_BIT)))q++;
+ if(q==count)FAIL("No matching queue");
  float priority=1;
  VkDeviceQueueCreateInfo qc={T(DEVICE_QUEUE_CREATE_INFO),.queueFamilyIndex=q,.queueCount=1,.pQueuePriorities=&priority};
  VkDeviceCreateInfo dc={T(DEVICE_CREATE_INFO),.queueCreateInfoCount=1,.pQueueCreateInfos=&qc};
@@ -93,7 +117,7 @@ JNIEXPORT jstring JNICALL Java_org_aethervk_probe_Main_runTest(JNIEnv *env,jclas
  LOAD(CmdDispatch); LOAD(CmdPipelineBarrier); LOAD(EndCommandBuffer); LOAD(QueueSubmit); LOAD(QueueWaitIdle);
  VkQueue queue;
  GetDeviceQueue(dev,q,0,&queue);
- VkBufferCreateInfo bc={T(BUFFER_CREATE_INFO),.size=SIZE,.usage=VK_BUFFER_USAGE_STORAGE_BUFFER_BIT};
+ VkBufferCreateInfo bc={T(BUFFER_CREATE_INFO),.size=SIZE,.usage=graphics?(VK_BUFFER_USAGE_TRANSFER_DST_BIT|VK_BUFFER_USAGE_TRANSFER_SRC_BIT):VK_BUFFER_USAGE_STORAGE_BUFFER_BIT};
  RUN(CreateBuffer,dev,&bc,NULL,&buf);
  VkMemoryRequirements req;
  GetBufferMemoryRequirements(dev,buf,&req);
@@ -107,60 +131,50 @@ JNIEXPORT jstring JNICALL Java_org_aethervk_probe_Main_runTest(JNIEnv *env,jclas
  RUN(AllocateMemory,dev,&ma,NULL,&mem);
  RUN(BindBufferMemory,dev,buf,mem,0);
  RUN(MapMemory,dev,mem,0,SIZE,0,&ptr);
- VkDescriptorSetLayoutBinding b={0,VK_DESCRIPTOR_TYPE_STORAGE_BUFFER,1,VK_SHADER_STAGE_COMPUTE_BIT,NULL};
+ VkDescriptorType dt=graphics?VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER:VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
+ VkDescriptorSetLayoutBinding b={0,dt,1,graphics?VK_SHADER_STAGE_FRAGMENT_BIT:VK_SHADER_STAGE_COMPUTE_BIT,NULL};
  VkDescriptorSetLayoutCreateInfo lc={T(DESCRIPTOR_SET_LAYOUT_CREATE_INFO),.bindingCount=1,.pBindings=&b};
  RUN(CreateDescriptorSetLayout,dev,&lc,NULL,&layout);
- VkDescriptorPoolSize ps={VK_DESCRIPTOR_TYPE_STORAGE_BUFFER,1};
+ VkDescriptorPoolSize ps={dt,1};
  VkDescriptorPoolCreateInfo pc={T(DESCRIPTOR_POOL_CREATE_INFO),.maxSets=1,.poolSizeCount=1,.pPoolSizes=&ps};
  RUN(CreateDescriptorPool,dev,&pc,NULL,&pool);
  VkDescriptorSetAllocateInfo sa={T(DESCRIPTOR_SET_ALLOCATE_INFO),.descriptorPool=pool,.descriptorSetCount=1,.pSetLayouts=&layout};
  VkDescriptorSet set;
  RUN(AllocateDescriptorSets,dev,&sa,&set);
  VkDescriptorBufferInfo bi={buf,0,SIZE};
- VkWriteDescriptorSet wr={T(WRITE_DESCRIPTOR_SET),.dstSet=set,.descriptorCount=1,.descriptorType=VK_DESCRIPTOR_TYPE_STORAGE_BUFFER,.pBufferInfo=&bi};
- UpdateDescriptorSets(dev,1,&wr,0,NULL);
+ VkWriteDescriptorSet wr={T(WRITE_DESCRIPTOR_SET),.dstSet=set,.descriptorCount=1,.descriptorType=dt,.pBufferInfo=&bi};
+ if(!graphics) UpdateDescriptorSets(dev,1,&wr,0,NULL);
  VkPipelineLayoutCreateInfo plc={T(PIPELINE_LAYOUT_CREATE_INFO),.setLayoutCount=1,.pSetLayouts=&layout};
  RUN(CreatePipelineLayout,dev,&plc,NULL,&pl);
- VkShaderModuleCreateInfo sm={T(SHADER_MODULE_CREATE_INFO),.codeSize=sizeof program,.pCode=program};
- RUN(CreateShaderModule,dev,&sm,NULL,&mod);
- VkComputePipelineCreateInfo ci={T(COMPUTE_PIPELINE_CREATE_INFO),.layout=pl,
-   .stage={T(PIPELINE_SHADER_STAGE_CREATE_INFO),.stage=VK_SHADER_STAGE_COMPUTE_BIT,.module=mod,.pName="main"}};
- RUN(CreateComputePipelines,dev,VK_NULL_HANDLE,1,&ci,NULL,&pipe);
  VkCommandPoolCreateInfo cc={T(COMMAND_POOL_CREATE_INFO),.queueFamilyIndex=q};
  RUN(CreateCommandPool,dev,&cc,NULL,&cp);
  VkCommandBufferAllocateInfo ca={T(COMMAND_BUFFER_ALLOCATE_INFO),.commandPool=cp,.commandBufferCount=1};
  VkCommandBuffer cb;
  RUN(AllocateCommandBuffers,dev,&ca,&cb);
  VkCommandBufferBeginInfo begin={T(COMMAND_BUFFER_BEGIN_INFO)};
- RUN(BeginCommandBuffer,cb,&begin);
- CmdBindPipeline(cb,VK_PIPELINE_BIND_POINT_COMPUTE,pipe);
- CmdBindDescriptorSets(cb,VK_PIPELINE_BIND_POINT_COMPUTE,pl,0,1,&set,0,NULL);
- CmdDispatch(cb,N/64,1,1);
- VkMemoryBarrier mb={T(MEMORY_BARRIER),.srcAccessMask=VK_ACCESS_SHADER_WRITE_BIT,.dstAccessMask=VK_ACCESS_HOST_READ_BIT};
- CmdPipelineBarrier(cb,VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,VK_PIPELINE_STAGE_HOST_BIT,0,1,&mb,0,NULL,0,NULL);
- RUN(EndCommandBuffer,cb);
  VkSubmitInfo sub={T(SUBMIT_INFO),.commandBufferCount=1,.pCommandBuffers=&cb};
- double times[RUNS];
- for(int i=-3;i<RUNS;i++){
-    memset(ptr,0,SIZE);
-    double start=now_ms();
-    RUN(QueueSubmit,queue,1,&sub,VK_NULL_HANDLE);
-    RUN(QueueWaitIdle,queue);
-    if(i>=0)times[i]=now_ms()-start;
-    for(uint32_t j=0;j<N;j+=i==RUNS-1?1:4093){
-       uint32_t x=j+1;
-       for(int k=0;k<256;k++){x^=x<<13;x^=x>>17;x^=x<<5;}
-       if(((uint32_t*)ptr)[j]!=x)FAIL("FAIL run %d index %u",i+4,j);
-    }
+ LOAD(ResetCommandPool);
+ if(graphics){
+#include "render.inc"
+ }else{
+#include "compute.inc"
  }
- qsort(times,RUNS,sizeof(double),cmp);
- snprintf(msg,sizeof(msg),"PASS  •  15 runs\nMedian %.3f ms   Max %.3f ms\nVulkan %u.%u.%u   driver 0x%x",
- times[7],times[14],VK_VERSION_MAJOR(props.apiVersion),VK_VERSION_MINOR(props.apiVersion),VK_VERSION_PATCH(props.apiVersion),props.driverVersion);
 done:
  if(dev){
    if(ptr) CLEAN(UnmapMemory,dev,mem);
    if(cp) CLEAN(DestroyCommandPool,dev,cp,NULL);
    if(pipe) CLEAN(DestroyPipeline,dev,pipe,NULL);
+   if(fence) CLEAN(DestroyFence,dev,fence,NULL);
+   if(qp) CLEAN(DestroyQueryPool,dev,qp,NULL);
+   if(frag) CLEAN(DestroyShaderModule,dev,frag,NULL);
+   if(fb) CLEAN(DestroyFramebuffer,dev,fb,NULL);
+   if(rp) CLEAN(DestroyRenderPass,dev,rp,NULL);
+   if(sampler) CLEAN(DestroySampler,dev,sampler,NULL);
+   for(int i=0;i<2;i++){
+      if(views[i]) CLEAN(DestroyImageView,dev,views[i],NULL);
+      if(images[i]) CLEAN(DestroyImage,dev,images[i],NULL);
+      if(imm[i]) CLEAN(FreeMemory,dev,imm[i],NULL);
+   }
    if(mod) CLEAN(DestroyShaderModule,dev,mod,NULL);
    if(pl) CLEAN(DestroyPipelineLayout,dev,pl,NULL);
    if(pool) CLEAN(DestroyDescriptorPool,dev,pool,NULL);
