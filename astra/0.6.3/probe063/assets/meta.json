@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "name": "AetherVK062",
+  "description": "PanVK for Winlator Vortek, Android ARM64, MT6897",
+  "author": "AetherVK",
+  "packageVersion": "0.6.2",
+  "vendor": "Mesa",
+  "driverVersion": "Mesa 27.0.0-devel (AetherVK 0.6.2)",
+  "minApi": 31,
+  "libraryName": "libvulkan_panfrost.so"
+}
