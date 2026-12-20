@@ -1,0 +1,234 @@
+diff --git a/src/compiler/glsl/bc_decoder.glsl b/src/compiler/glsl/bc_decoder.glsl
+index 223ccc9..4220732 100644
+--- a/src/compiler/glsl/bc_decoder.glsl
++++ b/src/compiler/glsl/bc_decoder.glsl
+@@ -72,6 +72,10 @@ layout(set = 0, binding = 1, rg32ui) uniform writeonly BC_UIMAGE o_img;
+ #elif defined(BC_OUT_RG11B10)
+ /* A B10G11R11_UFLOAT plane, packed here (R in bits 0-10, G 11-21, B 22-31). */
+ layout(set = 0, binding = 1, r32ui) uniform writeonly BC_UIMAGE o_img;
++#elif defined(PANVK_BC4_SNORM)
++layout(set = 0, binding = 1, r8_snorm) uniform writeonly BC_IMAGE o_img;
++#elif defined(PANVK_BC5_SNORM)
++layout(set = 0, binding = 1, rg8_snorm) uniform writeonly BC_IMAGE o_img;
+ #elif defined(BC_OUT_SNORM8)
+ layout(set = 0, binding = 1, rgba8_snorm) uniform writeonly BC_IMAGE o_img;
+ #elif defined(BC_OUT_F16)
+@@ -145,10 +149,12 @@ layout(push_constant) uniform push_constants {
+    int extent_y;
+    /* Ring slot for the [BCCONTENT] census; -1 disables. */
+    int hash_slot;
++#ifdef BC_SRC_BUFFER
+    /* BC_SRC_BUFFER only: the source blocks, row and slice pitch in blocks. */
+    uvec2 src_va;
+    uint src_row_blocks;
+    uint src_slice_blocks;
++#endif
+ } pc;
+ 
+ /* Keep in sync with enum vk_texcompress_bc_format. */
+@@ -2573,6 +2579,7 @@ void main()
+    uvec4 blk = texelFetch(s_blocks, ivec3(c0.x >> 2, c0.y >> 2, c0.z), 0);
+ #endif
+ 
++#if !defined(PANVK_BC4_SNORM) && !defined(PANVK_BC5_SNORM)
+    /* [BCCONTENT]: sample 64 source blocks per dispatch for the content-repeat census.
+     * Unsynchronised reads can show false distinct keys, never false matches. */
+    if (pc.hash_slot >= 0) {
+@@ -2612,6 +2619,7 @@ void main()
+       }
+    }
+ #endif
++#endif
+ 
+ #if defined(BC_OUT_U32X4)
+    /* BC4 -> BC3, no decode: BC3's alpha half is a BC4 block, so the hardware decodes it.
+@@ -2649,6 +2657,24 @@ void main()
+    /* BC7 -> BC3: same shape, no endpoint search. See bc_bc3_encode(). */
+    bc7_decode_block(blk);
+    imageStore(o_img, ivec3(c0.x >> 2, c0.y >> 2, c0.z), bc_bc3_encode());
++#elif defined(PANVK_BC4_SNORM) || defined(PANVK_BC5_SNORM)
++   /* Use the exact storage format of PanVK's hidden plane. */
++   float r[16];
++   bc_rgtc_block(blk, 0, true, r);
++#ifdef PANVK_BC5_SNORM
++   float g[16];
++   bc_rgtc_block(blk, 64, true, g);
++#endif
++   for (int t = 0; t < 16; t++) {
++      int lx = t & 3, ly = t >> 2;
++      if (bx * 4 + lx >= pc.extent_x || by * 4 + ly >= pc.extent_y)
++         continue;
++      vec4 value = vec4(r[t], 0.0, 0.0, 1.0);
++#ifdef PANVK_BC5_SNORM
++      value.g = g[t];
++#endif
++      imageStore(o_img, c0 + ivec3(lx, ly, 0), value);
++   }
+ #elif defined(BC_OUT_UNORM8) && defined(BC_TABLES_BUFFER)
+    /* BC7 -> RGBA8 (PanVK): decoded texels as they are, no 16-entry array on the way. */
+    bool dxt = pc.format >= BC_FMT_BC1_RGB && pc.format <= BC_FMT_BC3;
+diff --git a/src/panfrost/vulkan/meson.build b/src/panfrost/vulkan/meson.build
+index 60cb27a..6479b66 100644
+--- a/src/panfrost/vulkan/meson.build
++++ b/src/panfrost/vulkan/meson.build
+@@ -80,7 +80,8 @@ libpanvk_files += custom_target(
+   command : [prog_python, '@INPUT0@', '@INPUT1@', '@OUTPUT@'],
+ )
+ foreach v : [['u32x4', 'BC_OUT_U32X4'], ['eac', 'BC_OUT_EAC'], ['bc3', 'BC_OUT_BC3'],
+-             ['snorm8', 'BC_OUT_SNORM8'], ['f16', 'BC_OUT_F16'], ['astc', 'BC_OUT_ASTC'],
++             ['r8sn', 'PANVK_BC4_SNORM'], ['rg8sn', 'PANVK_BC5_SNORM'],
++             ['f16', 'BC_OUT_F16'], ['astc', 'BC_OUT_ASTC'],
+              ['eac_r', 'BC_OUT_EAC_R'], ['unorm8', 'BC_OUT_UNORM8']]
+   foreach d : [['', []], ['_3d', ['-DBC_3D']]]
+     libpanvk_files += custom_target(
+diff --git a/src/panfrost/vulkan/panvk_android.c b/src/panfrost/vulkan/panvk_android.c
+index e3c518e..095b31d 100644
+--- a/src/panfrost/vulkan/panvk_android.c
++++ b/src/panfrost/vulkan/panvk_android.c
+@@ -395,7 +395,7 @@ panvk_android_allocate_ahb_memory(VkDevice device,
+       AHardwareBuffer_Desc desc;
+       AHardwareBuffer_describe(ahb, &desc);
+       __android_log_print(ANDROID_LOG_ERROR, "AetherVK",
+-                          "0.6.5 AHB import VkResult=%d source=%s size=%ux%u "
++                          "0.6.6 AHB import VkResult=%d source=%s size=%ux%u "
+                           "stride=%u format=%u usage=0x%llx",
+                           (int)result, ahb_info ? "external" : "allocated",
+                           desc.width, desc.height, desc.stride, desc.format,
+diff --git a/src/panfrost/vulkan/panvk_bc_emu.c b/src/panfrost/vulkan/panvk_bc_emu.c
+index 155be99..eb17b74 100644
+--- a/src/panfrost/vulkan/panvk_bc_emu.c
++++ b/src/panfrost/vulkan/panvk_bc_emu.c
+@@ -43,11 +43,17 @@ static const uint32_t bc_emu_bc3_spv[] = {
+ static const uint32_t bc_emu_bc3_3d_spv[] = {
+ #include "bc_decoder_bc3_3d_spv.h"
+ };
+-static const uint32_t bc_emu_snorm8_spv[] = {
+-#include "bc_decoder_snorm8_spv.h"
++static const uint32_t bc_emu_r8sn_spv[] = {
++#include "bc_decoder_r8sn_spv.h"
+ };
+-static const uint32_t bc_emu_snorm8_3d_spv[] = {
+-#include "bc_decoder_snorm8_3d_spv.h"
++static const uint32_t bc_emu_r8sn_3d_spv[] = {
++#include "bc_decoder_r8sn_3d_spv.h"
++};
++static const uint32_t bc_emu_rg8sn_spv[] = {
++#include "bc_decoder_rg8sn_spv.h"
++};
++static const uint32_t bc_emu_rg8sn_3d_spv[] = {
++#include "bc_decoder_rg8sn_3d_spv.h"
+ };
+ static const uint32_t bc_emu_f16_spv[] = {
+ #include "bc_decoder_f16_spv.h"
+@@ -233,8 +239,9 @@ bc_emu_variant(const struct panvk_physical_device *pdev, VkFormat format)
+    case VK_FORMAT_EAC_R11G11_UNORM_BLOCK:
+       return PANVK_BC_EMU_EAC;
+    case VK_FORMAT_R8_SNORM:
++      return PANVK_BC_EMU_R8_SNORM;
+    case VK_FORMAT_R8G8_SNORM:
+-      return PANVK_BC_EMU_SNORM8;
++      return PANVK_BC_EMU_RG8_SNORM;
+    case VK_FORMAT_R16G16B16A16_SFLOAT:
+       return PANVK_BC_EMU_F16;
+    case VK_FORMAT_R8G8B8A8_UNORM:
+@@ -313,7 +320,8 @@ panvk_bc_emu_get_pipeline(struct panvk_device *dev, VkFormat format, bool is_3d,
+       size_t size;
+    } spv[PANVK_BC_EMU_VARIANT_COUNT][2] = {
+       SPV(PANVK_BC_EMU_U32X4, u32x4), SPV(PANVK_BC_EMU_EAC, eac),     SPV(PANVK_BC_EMU_BC3, bc3),
+-      SPV(PANVK_BC_EMU_SNORM8, snorm8), SPV(PANVK_BC_EMU_F16, f16),   SPV(PANVK_BC_EMU_ASTC, astc),
++      SPV(PANVK_BC_EMU_R8_SNORM, r8sn), SPV(PANVK_BC_EMU_RG8_SNORM, rg8sn),
++      SPV(PANVK_BC_EMU_F16, f16),   SPV(PANVK_BC_EMU_ASTC, astc),
+       SPV(PANVK_BC_EMU_EAC_R, eac_r), SPV(PANVK_BC_EMU_UNORM8, unorm8),
+    };
+ #undef SPV
+diff --git a/src/panfrost/vulkan/panvk_bc_emu.h b/src/panfrost/vulkan/panvk_bc_emu.h
+index 639adad..d6e1ab6 100644
+--- a/src/panfrost/vulkan/panvk_bc_emu.h
++++ b/src/panfrost/vulkan/panvk_bc_emu.h
+@@ -50,7 +50,8 @@ enum panvk_bc_emu_variant {
+    PANVK_BC_EMU_U32X4, /* BC4 -> BC3, byte shuffle */
+    PANVK_BC_EMU_EAC,   /* BC5 -> EAC_R11G11 */
+    PANVK_BC_EMU_BC3,   /* BC7 -> BC3 */
+-   PANVK_BC_EMU_SNORM8,
++   PANVK_BC_EMU_R8_SNORM,
++   PANVK_BC_EMU_RG8_SNORM,
+    PANVK_BC_EMU_F16,
+    PANVK_BC_EMU_ASTC,  /* BC1/BC2/BC3/BC7 -> ASTC 4x4 */
+    PANVK_BC_EMU_EAC_R, /* BC4 -> EAC_R11 */
+diff --git a/src/panfrost/vulkan/panvk_host_copy.c b/src/panfrost/vulkan/panvk_host_copy.c
+index fa5f2b9..6b59f44 100644
+--- a/src/panfrost/vulkan/panvk_host_copy.c
++++ b/src/panfrost/vulkan/panvk_host_copy.c
+@@ -266,7 +266,7 @@ munmap_planes(struct panvk_image *img,
+ 
+       /* Make sure we reset all mapping entries pointing to the same virtual
+        * address so we don't end up with double-munmap() cases. */
+-      for (uint8_t j = i; j < PANVK_MAX_PLANES; j++) {
++      for (uint8_t j = i + 1; j < PANVK_MAX_PLANES; j++) {
+          if (plane_ptrs[i] == plane_ptrs[j])
+             plane_ptrs[j] = NULL;
+       }
+@@ -288,7 +288,7 @@ image_sync_subres(struct panvk_image *img, void *plane_cpu_ptr,
+    const struct pan_image_slice_layout *slice_layout =
+       &plane_layout->slices[subres->mipLevel];
+    unsigned layer_count = vk_image_subresource_layer_count(&img->vk, subres);
+-   uint32_t base = plane->mem_offset + slice_layout->offset_B;
++   const uint64_t base = plane->mem_offset + slice_layout->offset_B;
+ 
+    for (unsigned layer = 0; layer < layer_count; layer++) {
+       unsigned img_layer = layer + subres->baseArrayLayer;
+@@ -408,8 +408,8 @@ panvk_copy_image_to_image(struct panvk_image *dst,
+    assert(dst_plane_idx < PANVK_MAX_PLANES);
+    struct panvk_image_plane *src_plane = &src->planes[src_plane_idx];
+    struct panvk_image_plane *dst_plane = &dst->planes[dst_plane_idx];
+-   const struct pan_image_layout *src_plane_layout = &dst_plane->plane.layout;
+-   const struct pan_image_layout *dst_plane_layout = &src_plane->plane.layout;
++   const struct pan_image_layout *src_plane_layout = &src_plane->plane.layout;
++   const struct pan_image_layout *dst_plane_layout = &dst_plane->plane.layout;
+    const struct pan_image_slice_layout *src_slice_layout =
+       &src_plane_layout->slices[src_subres.mipLevel];
+    const struct pan_image_slice_layout *dst_slice_layout =
+@@ -459,13 +459,15 @@ panvk_copy_image_to_image(struct panvk_image *dst,
+    void *dst_base_ptr =
+       dst_cpu + dst_plane->mem_offset + dst_slice_layout->offset_B;
+ 
++   /* Array layers span the whole mip tree. Only Z and MSAA samples
++    * advance by one surface within the selected mip. */
+    for (unsigned layer = 0; layer < layer_count; layer++) {
+       unsigned src_layer = layer + src_subres.baseArrayLayer;
+       unsigned dst_layer = layer + dst_subres.baseArrayLayer;
+       void *src_layer_ptr = src_base_ptr +
+-         src_layer * src_slice_layout->tiled_or_linear.surface_stride_B;
++         src_layer * src_plane_layout->array_stride_B;
+       void *dst_layer_ptr = dst_base_ptr +
+-         dst_layer * dst_slice_layout->tiled_or_linear.surface_stride_B;
++         dst_layer * dst_plane_layout->array_stride_B;
+ 
+       if (flags & VK_HOST_IMAGE_COPY_MEMCPY_BIT) {
+          assert(src_slice_layout->size_B == dst_slice_layout->size_B);
+diff --git a/src/panfrost/vulkan/panvk_vX_device.c b/src/panfrost/vulkan/panvk_vX_device.c
+index af94151..0848a96 100644
+--- a/src/panfrost/vulkan/panvk_vX_device.c
++++ b/src/panfrost/vulkan/panvk_vX_device.c
+@@ -874,7 +874,7 @@ panvk_per_arch(create_device)(struct panvk_physical_device *physical_device,
+    *pDevice = panvk_device_to_handle(device);
+ #ifdef __ANDROID__
+    __android_log_print(ANDROID_LOG_INFO, "AetherVK",
+-                       "0.6.5 vkCreateDevice OK gpu=%s arch=%u ahb_extra=0x%llx",
++                       "0.6.6 vkCreateDevice OK gpu=%s arch=%u ahb_extra=0x%llx",
+                        physical_device->vk.properties.deviceName, (unsigned)PAN_ARCH,
+                        (unsigned long long)physical_device->vk.android_ahb_image_usage);
+ #endif
+diff --git a/src/panfrost/vulkan/panvk_vX_physical_device.c b/src/panfrost/vulkan/panvk_vX_physical_device.c
+index 1ab7611..b5f8d6d 100644
+--- a/src/panfrost/vulkan/panvk_vX_physical_device.c
++++ b/src/panfrost/vulkan/panvk_vX_physical_device.c
+@@ -1479,7 +1479,7 @@ panvk_per_arch(get_physical_device_properties)(
+ 
+    snprintf(properties->driverName, VK_MAX_DRIVER_NAME_SIZE, "panvk");
+    snprintf(properties->driverInfo, VK_MAX_DRIVER_INFO_SIZE,
+-            "Mesa " PACKAGE_VERSION MESA_GIT_SHA1 " (AetherVK 0.6.5)");
++            "Mesa " PACKAGE_VERSION MESA_GIT_SHA1 " (AetherVK 0.6.6)");
+ 
+    /* VK_EXT_physical_device_drm */
+    if (device->drm.primary_rdev) {
