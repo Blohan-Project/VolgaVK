@@ -1,0 +1,281 @@
+diff --git a/meson.build b/meson.build
+index 08855eb37c6f11fd02cc2216641b19c3c5c629b8..e5fae36a985a9256ebfb1184316bbfa8d93091b4 100644
+--- a/meson.build
++++ b/meson.build
+@@ -1133,7 +1133,6 @@ if with_platform_android
+         '-L' + xclipse_gralloc / 'libs-a12',
+         '-lgralloctypes', '-lhidlbase', '-lbase', '-lutils',
+         '-lcutils', '-lnativewindow', '-lsync', '-llog', '-lvndksupport',
+-        xclipse_gralloc / 'libs-a12' / 'libc++.so',
+         # '@' in the name: ld needs the explicit path, the dynamic loader takes the SONAME fine
+         xclipse_gralloc / 'libs-a12' / 'android.hardware.graphics.mapper@4.0.so',
+       ],
+@@ -1148,7 +1147,6 @@ if with_platform_android
+         # XCLIPSE: no -lui. u_gralloc_imapper5_api.cpp opens libui.so at run time, so the
+         # driver still loads where libui is not visible (AdrenoTools' vendor namespace).
+         '-lutils', '-lcutils', '-lnativewindow', '-llog',
+-        xclipse_gralloc / 'libs-a12' / 'libc++.so',
+       ],
+     )
+   endif
+diff --git a/src/panfrost/vulkan/aether_android.c b/src/panfrost/vulkan/aether_android.c
+new file mode 100644
+index 0000000000000000000000000000000000000000..5dc34f1fe39f86a91e7afcec4e3722ed36e61bb3
+--- /dev/null
++++ b/src/panfrost/vulkan/aether_android.c
+@@ -0,0 +1,51 @@
++// SPDX-License-Identifier: MIT
++#ifdef __ANDROID__
++#include <dlfcn.h>
++#include <errno.h>
++#include <linux/sync_file.h>
++#include <poll.h>
++#include <pthread.h>
++#include <string.h>
++#include <sys/ioctl.h>
++#include <hardware/hardware.h>
++#include <sync/sync.h>
++
++/* Ordinary app namespaces may lack the legacy gralloc HAL. Let Mesa's
++ * existing handle parser take over when that optional interface is absent. */
++static pthread_once_t hal_once = PTHREAD_ONCE_INIT;
++static int (*get_module)(const char *, const hw_module_t **);
++static void load_hal(void) {
++   void *h = dlopen("libhardware.so", RTLD_LOCAL | RTLD_NOW);
++   if (h)
++      get_module = (int (*)(const char *, const hw_module_t **))dlsym(h, "hw_get_module");
++}
++int hw_get_module(const char *id, const hw_module_t **m) {
++   pthread_once(&hal_once, load_hal);
++   if (get_module)
++      return get_module(id,m);
++   *m = NULL;
++   return -ENOENT;
++}
++
++int sync_merge(const char *name, int a, int b) {
++   struct sync_merge_data m = {.fd2=b, .fence=-1};
++   if (name)
++      strlcpy(m.name,name,sizeof(m.name));
++   int r;
++   do { r=ioctl(a,SYNC_IOC_MERGE,&m); } while (r<0 && errno==EINTR);
++   return r<0 ? -1 : m.fence;
++}
++int sync_wait(int fd, int timeout) {
++   if (fd<0) { errno=EINVAL; return -1; }
++   struct pollfd p = {.fd=fd,.events=POLLIN};
++   int r;
++   do { r=poll(&p,1,timeout); } while (r<0 && (errno==EINTR || errno==EAGAIN));
++   if (r<0) return -1;
++   if (!r) { errno=ETIME; return -1; }
++   if ((p.revents & (POLLERR|POLLNVAL)) || !(p.revents & POLLIN)) {
++      errno=EINVAL;
++      return -1;
++   }
++   return 0;
++}
++#endif
+diff --git a/src/panfrost/vulkan/csf/panvk_vX_gpu_queue.c b/src/panfrost/vulkan/csf/panvk_vX_gpu_queue.c
+index 8df883772b39dd668c747840ee4ef9d8ffaf45ee..c037364807b4f900043a957e762e9cbffc320900 100644
+--- a/src/panfrost/vulkan/csf/panvk_vX_gpu_queue.c
++++ b/src/panfrost/vulkan/csf/panvk_vX_gpu_queue.c
+@@ -1593,11 +1593,15 @@ panvk_queue_submit_kbase(struct panvk_gpu_queue *queue, struct vk_queue_submit *
+          container_of(vk_submit->command_buffers[i], struct panvk_cmd_buffer, vk);
+ 
+    const unsigned max_calls = PANVK_SUBQUEUE_COUNT * (1 + nr_cmdbufs);
+-   struct pan_kmod_kbase_cs_call *calls = malloc(max_calls * sizeof(*calls));
++   /* The command list is consumed synchronously by csf_submit. Only
++    * completion data must survive the call. Avoid hot-path heap churn. */
++   struct pan_kmod_kbase_cs_call local[12];
++   struct pan_kmod_kbase_cs_call *calls = max_calls <= ARRAY_SIZE(local)
++      ? local : malloc(max_calls * sizeof(*calls));
+    struct panvk_kbase_csf_done *d =
+       malloc(sizeof(*d) + vk_submit->signal_count * sizeof(uint32_t));
+    if (!calls || !d) {
+-      free(calls);
++      if (calls != local) free(calls);
+       free(d);
+       if (refresh)
+          panvk_per_arch(bc_emu_refresh_end)(dev, refresh, NULL, 0);
+@@ -1650,7 +1654,7 @@ panvk_queue_submit_kbase(struct panvk_gpu_queue *queue, struct vk_queue_submit *
+       pan_kmod_kbase_csf_submit(queue->kbase_group, calls, nr_calls,
+                                 BITFIELD_MASK(PANVK_SUBQUEUE_COUNT), wait_seq,
+                                 panvk_kbase_csf_done, d);
+-   free(calls);
++   if (calls != local) free(calls);
+    if (refresh)
+       panvk_per_arch(bc_emu_refresh_end)(dev, refresh, queue->kbase_group, seq);
+    if (!seq) {
+diff --git a/src/panfrost/vulkan/meson.build b/src/panfrost/vulkan/meson.build
+index f49f1e5763cf62b24226cb3907438df578ae4c98..60cb27a7799b02664ad8ce4ae3bc52893b33b7f5 100644
+--- a/src/panfrost/vulkan/meson.build
++++ b/src/panfrost/vulkan/meson.build
+@@ -234,7 +234,7 @@ endif
+ 
+ libvulkan_panfrost = shared_library(
+   'vulkan_panfrost',
+-  [libpanvk_files, panvk_entrypoints, panvk_tracepoints, panvk_drirc],
++  ['aether_android.c', libpanvk_files, panvk_entrypoints, panvk_tracepoints, panvk_drirc],
+   include_directories : [
+     inc_include,
+     inc_src,
+diff --git a/src/panfrost/vulkan/panvk_android.c b/src/panfrost/vulkan/panvk_android.c
+index 36224039ec7b439744e317d5dabd9b69ca03a53b..d0075bae49c9be9a22fc95b59a0ee60fc596a2d7 100644
+--- a/src/panfrost/vulkan/panvk_android.c
++++ b/src/panfrost/vulkan/panvk_android.c
+@@ -12,6 +12,7 @@
+ 
+ #include "kmod/kbase_kmod.h"
+ 
++#include <android/log.h>
+ #include <errno.h>
+ #include <poll.h>
+ #include <string.h>
+@@ -391,6 +392,14 @@ panvk_android_allocate_ahb_memory(VkDevice device,
+    result = panvk_android_import_ahb_memory(device, pAllocateInfo, ahb,
+                                             pAllocator, pMemory);
+    if (result != VK_SUCCESS) {
++      AHardwareBuffer_Desc desc;
++      AHardwareBuffer_describe(ahb, &desc);
++      __android_log_print(ANDROID_LOG_ERROR, "AetherVK",
++                          "0.6.2 AHB import VkResult=%d source=%s size=%ux%u "
++                          "stride=%u format=%u usage=0x%llx",
++                          (int)result, ahb_info ? "external" : "allocated",
++                          desc.width, desc.height, desc.stride, desc.format,
++                          (unsigned long long)desc.usage);
+       AHardwareBuffer_release(ahb);
+       return panvk_error(device, result);
+    }
+@@ -402,6 +411,23 @@ panvk_android_allocate_ahb_memory(VkDevice device,
+    return VK_SUCCESS;
+ }
+ 
++/* AetherVK: only opt into the verified duchamp vendor encoding. The legacy
++ * int entry point cannot represent bit 57. Never relabel an imported image. */
++uint64_t
++panvk_android_no_afbc_usage(void)
++{
++   char platform[PROP_VALUE_MAX], flags[PROP_VALUE_MAX], mask[PROP_VALUE_MAX];
++   if (__system_property_get("ro.board.platform", platform) > 0 &&
++       strcmp(platform, "mt6897") == 0 &&
++       __system_property_get("ro.vendor.arm.gralloc.no_afbc_usage_flags", flags) > 0 &&
++       __system_property_get("ro.vendor.arm.gralloc.no_afbc_usage_mask", mask) > 0 &&
++       strcmp(flags, "0x200000000000000") == 0 &&
++       strcmp(mask, "0x1200000000000000") == 0)
++      return UINT64_C(1) << 57;
++
++   return MALI_GRALLOC_USAGE_NO_AFBC;
++}
++
+ /*
+  * On ARM's own gralloc (the kbase stack: Exynos Mali phones), a GPU render + composer buffer
+  * of screen size comes back AFBC-compressed, in a layout the allocator does not describe
+@@ -469,7 +495,10 @@ panvk_GetSwapchainGrallocUsage2ANDROID(VkDevice device, VkFormat format,
+       device, format, imageUsage, swapchainImageUsage, grallocConsumerUsage,
+       grallocProducerUsage);
+    if (result == VK_SUCCESS && panvk_android_is_kbase(device)) {
+-      *grallocProducerUsage |= MALI_GRALLOC_USAGE_NO_AFBC;
++      VK_FROM_HANDLE(panvk_device, dev, device);
++      const uint64_t no_afbc =
++         dev->vk.physical->android_ahb_image_usage & ~(uint64_t)GRALLOC_USAGE_HW_COMPOSER;
++      *grallocProducerUsage |= no_afbc;
+       *grallocConsumerUsage |= GRALLOC_USAGE_HW_COMPOSER;
+       if (panvk_android_needs_cpu_read_scanout(device))
+          *grallocConsumerUsage |= PANVK_GRALLOC_USAGE_CPU_READ;
+diff --git a/src/panfrost/vulkan/panvk_android.h b/src/panfrost/vulkan/panvk_android.h
+index d4d9e13cc779dcfeed673b7468d5a34c055c3275..1949da3e7c4560312070f0f86eba97bb2a763dde 100644
+--- a/src/panfrost/vulkan/panvk_android.h
++++ b/src/panfrost/vulkan/panvk_android.h
+@@ -19,6 +19,8 @@ struct panvk_device;
+ 
+ #ifdef VK_USE_PLATFORM_ANDROID_KHR
+ 
++uint64_t panvk_android_no_afbc_usage(void);
++
+ bool panvk_android_is_gralloc_image(const VkImageCreateInfo *pCreateInfo);
+ 
+ VkResult panvk_android_create_gralloc_image(
+diff --git a/src/panfrost/vulkan/panvk_physical_device.c b/src/panfrost/vulkan/panvk_physical_device.c
+index 79c25a98bb37270d303e9a1728a184e840d8c59f..444d3302d9f48ab97967a99c9186110ec00685d0 100644
+--- a/src/panfrost/vulkan/panvk_physical_device.c
++++ b/src/panfrost/vulkan/panvk_physical_device.c
+@@ -598,7 +598,11 @@ panvk_physical_device_init(struct panvk_physical_device *device,
+     * import, so image AHardwareBuffers ask for a linear one. See panvk_android.c. */
+    if (pan_kmod_dev_is_kbase(device->kmod.dev))
+       device->vk.android_ahb_image_usage =
++#ifdef VK_USE_PLATFORM_ANDROID_KHR
++         panvk_android_no_afbc_usage() | GRALLOC_USAGE_HW_COMPOSER;
++#else
+          MALI_GRALLOC_USAGE_NO_AFBC | GRALLOC_USAGE_HW_COMPOSER;
++#endif
+ 
+    /* pipeline binary props rely on disk cache init state */
+    panvk_arch_dispatch(arch, get_physical_device_properties, instance, device,
+diff --git a/src/panfrost/vulkan/panvk_vX_device.c b/src/panfrost/vulkan/panvk_vX_device.c
+index eb5451cf879df9e21adf9c6a6d31097da083ff30..1b4b02404291e1baff6984228aeacdb4aae2d09c 100644
+--- a/src/panfrost/vulkan/panvk_vX_device.c
++++ b/src/panfrost/vulkan/panvk_vX_device.c
+@@ -10,6 +10,9 @@
+  * SPDX-License-Identifier: MIT
+  */
+ 
++#ifdef __ANDROID__
++#include <android/log.h>
++#endif
+ #include <fcntl.h>
+ #include <unistd.h>
+ 
+@@ -869,6 +872,12 @@ panvk_per_arch(create_device)(struct panvk_physical_device *physical_device,
+ #endif
+ 
+    *pDevice = panvk_device_to_handle(device);
++#ifdef __ANDROID__
++   __android_log_print(ANDROID_LOG_INFO, "AetherVK",
++                       "0.6.2 vkCreateDevice OK gpu=%s arch=%u ahb_extra=0x%llx",
++                       physical_device->vk.properties.deviceName, (unsigned)PAN_ARCH,
++                       (unsigned long long)physical_device->vk.android_ahb_image_usage);
++#endif
+    return VK_SUCCESS;
+ 
+ err_finish_queues:
+diff --git a/src/panfrost/vulkan/panvk_vX_physical_device.c b/src/panfrost/vulkan/panvk_vX_physical_device.c
+index 7c1e55556623507bed5b38105fd542619f33a0f6..cb922749faf1e32c0f2e4b7c3ffcc4377c0a4eff 100644
+--- a/src/panfrost/vulkan/panvk_vX_physical_device.c
++++ b/src/panfrost/vulkan/panvk_vX_physical_device.c
+@@ -1479,7 +1479,7 @@ panvk_per_arch(get_physical_device_properties)(
+ 
+    snprintf(properties->driverName, VK_MAX_DRIVER_NAME_SIZE, "panvk");
+    snprintf(properties->driverInfo, VK_MAX_DRIVER_INFO_SIZE,
+-            "Mesa " PACKAGE_VERSION MESA_GIT_SHA1);
++            "Mesa " PACKAGE_VERSION MESA_GIT_SHA1 " (AetherVK 0.6.2)");
+ 
+    /* VK_EXT_physical_device_drm */
+    if (device->drm.primary_rdev) {
+diff --git a/src/panfrost/vulkan/panvk_wsi.c b/src/panfrost/vulkan/panvk_wsi.c
+index 5a6a85291b07603a824174bca2d8e1372fa64af7..e64b4ee0c3d2bdf33c9e5d038ee17c2b35855071 100644
+--- a/src/panfrost/vulkan/panvk_wsi.c
++++ b/src/panfrost/vulkan/panvk_wsi.c
+@@ -67,7 +67,7 @@ panvk_wsi_init(struct panvk_physical_device *physical_device)
+     * dma-buf get CPU-image swapchains (PutImage, wl_shm) instead of no presentation at all;
+     * MESA_VK_WSI_DEBUG=sw forces them everywhere. */
+    if (pan_kmod_dev_is_kbase(physical_device->kmod.dev)) {
+-#if !DETECT_OS_ANDROID
++#if !DETECT_OS_ANDROID || (defined(VK_USE_PLATFORM_XCB_KHR) && defined(AETHERVK_WINLATOR))
+       physical_device->wsi_device.x11_sw_fallback = true;
+ #endif
+       physical_device->wsi_device.wl_sw_fallback = true;
+diff --git a/src/vulkan/wsi/wsi_common_x11.c b/src/vulkan/wsi/wsi_common_x11.c
+index cf2f1308bab8c4543a149e50f9e77eef99fcedd3..1fc112cf6fc63b33ff99ff908a1423ee5f6d159d 100644
+--- a/src/vulkan/wsi/wsi_common_x11.c
++++ b/src/vulkan/wsi/wsi_common_x11.c
+@@ -66,6 +66,10 @@
+ #include "wsi_common_queue.h"
+ #include "loader/loader_dri_helper_screen.h"
+ 
++#if defined(__ANDROID__) && defined(VK_USE_PLATFORM_XCB_KHR) && defined(AETHERVK_WINLATOR)
++/* Android app processes cannot rely on SysV shared memory. Use PutImage for software presentation. */
++#undef HAVE_SYS_SHM_H
++#endif
+ #ifdef HAVE_SYS_SHM_H
+ #include <sys/ipc.h>
+ #include <sys/shm.h>
