@@ -5,3 +5,4 @@
 - [0.6 MT6897](0.6/README.md): Gralloc/NO_AFBC, HAL и XCB, тест на Mali-G615.
 - [0.6.2 Vortek](0.6.2/CHANGELOG.md): Android без X11, диагностика AHB и отдельный патч импортёра Winlator 11.3.
 - [Test 0.6.3](0.6.3/README.md): исправление проверки AHB и диагностика ZIP, встроен драйвер 0.6.2.
+- [0.6.4 Vortek](0.6.4/README.md): обработка ошибок fence и исключение повторных ожиданий.
