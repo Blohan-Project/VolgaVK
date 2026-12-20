@@ -1,0 +1,55 @@
+diff --git b/src/panfrost/vulkan/panvk_android.c a/src/panfrost/vulkan/panvk_android.c
+index 095b31d..564dfea 100644
+--- b/src/panfrost/vulkan/panvk_android.c
++++ a/src/panfrost/vulkan/panvk_android.c
+@@ -395,7 +395,7 @@ panvk_android_allocate_ahb_memory(VkDevice device,
+       AHardwareBuffer_Desc desc;
+       AHardwareBuffer_describe(ahb, &desc);
+       __android_log_print(ANDROID_LOG_ERROR, "AetherVK",
+-                          "0.6.6 AHB import VkResult=%d source=%s size=%ux%u "
++                          "0.6.7 AHB import VkResult=%d source=%s size=%ux%u "
+                           "stride=%u format=%u usage=0x%llx",
+                           (int)result, ahb_info ? "external" : "allocated",
+                           desc.width, desc.height, desc.stride, desc.format,
+diff --git b/src/panfrost/vulkan/panvk_instance.c a/src/panfrost/vulkan/panvk_instance.c
+index e711743..d92f109 100644
+--- b/src/panfrost/vulkan/panvk_instance.c
++++ a/src/panfrost/vulkan/panvk_instance.c
+@@ -66,6 +66,9 @@ panvk_debug_init_once(void)
+ {
+    panvk_debug =
+       parse_debug_string(os_get_option("PANVK_DEBUG"), panvk_debug_options);
++   /* AetherVK067: fixed diagnostic profile for Vortek. */
++   panvk_debug |= PANVK_DEBUG_SYNC | PANVK_DEBUG_NO_CRC |
++                  PANVK_DEBUG_NO_AFBC | PANVK_DEBUG_LINEAR;
+ }
+ 
+ static void
+diff --git b/src/panfrost/vulkan/panvk_vX_device.c a/src/panfrost/vulkan/panvk_vX_device.c
+index 0848a96..1e1c090 100644
+--- b/src/panfrost/vulkan/panvk_vX_device.c
++++ a/src/panfrost/vulkan/panvk_vX_device.c
+@@ -874,7 +874,9 @@ panvk_per_arch(create_device)(struct panvk_physical_device *physical_device,
+    *pDevice = panvk_device_to_handle(device);
+ #ifdef __ANDROID__
+    __android_log_print(ANDROID_LOG_INFO, "AetherVK",
+-                       "0.6.6 vkCreateDevice OK gpu=%s arch=%u ahb_extra=0x%llx",
++                       "0.6.7 vkCreateDevice OK sync=%d no_crc=%d noafbc=%d linear=%d gpu=%s arch=%u ahb_extra=0x%llx",
++                       !!PANVK_DEBUG(SYNC), !!PANVK_DEBUG(NO_CRC),
++                       !!PANVK_DEBUG(NO_AFBC), !!PANVK_DEBUG(LINEAR),
+                        physical_device->vk.properties.deviceName, (unsigned)PAN_ARCH,
+                        (unsigned long long)physical_device->vk.android_ahb_image_usage);
+ #endif
+diff --git b/src/panfrost/vulkan/panvk_vX_physical_device.c a/src/panfrost/vulkan/panvk_vX_physical_device.c
+index b5f8d6d..792b660 100644
+--- b/src/panfrost/vulkan/panvk_vX_physical_device.c
++++ a/src/panfrost/vulkan/panvk_vX_physical_device.c
+@@ -1479,7 +1479,7 @@ panvk_per_arch(get_physical_device_properties)(
+ 
+    snprintf(properties->driverName, VK_MAX_DRIVER_NAME_SIZE, "panvk");
+    snprintf(properties->driverInfo, VK_MAX_DRIVER_INFO_SIZE,
+-            "Mesa " PACKAGE_VERSION MESA_GIT_SHA1 " (AetherVK 0.6.6)");
++            "Mesa " PACKAGE_VERSION MESA_GIT_SHA1 " (AetherVK 0.6.7)");
+ 
+    /* VK_EXT_physical_device_drm */
+    if (device->drm.primary_rdev) {
