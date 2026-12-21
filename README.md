@@ -16,4 +16,4 @@
 
 ## Обновления Астры
 
-[AetherVK 0.7.1 EXP и Probe 0.8.1](astra/0.7.1-exp/README.md) · [0.7.0 EXP](astra/0.7.0-exp/README.md) · [История версий](CHANGELOG.md) · [Архив исходников](astra/README.md).
+[Probe 0.9.0](astra/probe-0.9.0/README.md) · [AetherVK 0.7.1 EXP и Probe 0.8.1](astra/0.7.1-exp/README.md) · [0.7.0 EXP](astra/0.7.0-exp/README.md) · [История версий](CHANGELOG.md) · [Архив исходников](astra/README.md).
