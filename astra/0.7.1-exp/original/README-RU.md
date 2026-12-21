@@ -1,0 +1,7 @@
+AetherVK 0.7.1 EXP / Probe 0.8.1
+
+Основа JimVulkan/mali-panvk f43437501d8cd8c0733327adaf87d818d86ce64b + AetherVK. Полное дерево уже содержит 070-to-071.patch. Сборка Linux x86_64, LLVM 19, NDK r27c. Требования в mesa/compile.sh. Запустите bash mesa/compile.sh "$PWD/android-ndk-r27c". Для пакета Winlator используйте meta.json из корня этого архива, assets/NOTICE.txt и mesa/build-android/libvulkan_panfrost.so в корне ZIP. Автоматический пакет upstream имеет другие метаданные.
+Для Probe рядом нужны Android Build Tools 35 в android-15, android-35/android.jar, JDK 17+, NDK в android-ndk-r27c. Задайте PASS для своего ключа и запустите bash build.sh. Ключ в поставку не входит.
+repro.py воспроизводит старую ошибку EAC. Для теста шейдеров на Linux после генерации заголовков Probe разместите заголовки Vulkan в host/vulkan и host/vk_video. Для i=4 и 5 запустите glslangValidator -V -S comp -DPANVK_BC${i}_UNORM -DBC_TABLES_BUFFER -o bc$i.spv mesa/src/compiler/glsl/bc_decoder.glsl. В verify.sh настройте путь к lavapipe либо используйте системный Vulkan. ht содержит результаты прогона Probe на Linux, вывод Android Surface на Linux пропускается.
+Новые тесты проверяют селекторы BC4/5, pitch, mip, слой, две частичные копии, смену индексов и vertexOffset. CPU Surface не проверяет Android WSI. Нужна проверка на телефоне. У прямого декодирования R8/RG8 вдвое больше байт на полный блок скрытой плоскости относительно EAC.
+SHA256 libvulkan_panfrost.so 8f414ad413863a7877f6fe5633e5ede52b1076d3e45e6bbe89001d5ae57a61b5

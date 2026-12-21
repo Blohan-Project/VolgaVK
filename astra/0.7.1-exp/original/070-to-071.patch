@@ -1,0 +1,190 @@
+--- a/src/panfrost/vulkan/meson.build
++++ b/src/panfrost/vulkan/meson.build
+@@ -80,6 +80,7 @@
+   command : [prog_python, '@INPUT0@', '@INPUT1@', '@OUTPUT@'],
+ )
+ foreach v : [['u32x4', 'BC_OUT_U32X4'], ['eac', 'BC_OUT_EAC'], ['bc3', 'BC_OUT_BC3'],
++             ['r8un', 'PANVK_BC4_UNORM'], ['rg8un', 'PANVK_BC5_UNORM'],
+              ['r8sn', 'PANVK_BC4_SNORM'], ['rg8sn', 'PANVK_BC5_SNORM'],
+              ['f16', 'BC_OUT_F16'], ['astc', 'BC_OUT_ASTC'],
+              ['eac_r', 'BC_OUT_EAC_R'], ['unorm8', 'BC_OUT_UNORM8']]
+--- a/src/panfrost/vulkan/panvk_android.c
++++ b/src/panfrost/vulkan/panvk_android.c
+@@ -395,7 +395,7 @@
+       AHardwareBuffer_Desc desc;
+       AHardwareBuffer_describe(ahb, &desc);
+       __android_log_print(ANDROID_LOG_ERROR, "AetherVK",
+-                          "0.7.0 AHB import VkResult=%d source=%s size=%ux%u "
++                          "0.7.1 AHB import VkResult=%d source=%s size=%ux%u "
+                           "stride=%u format=%u usage=0x%llx",
+                           (int)result, ahb_info ? "external" : "allocated",
+                           desc.width, desc.height, desc.stride, desc.format,
+--- a/src/panfrost/vulkan/panvk_bc_emu.h
++++ b/src/panfrost/vulkan/panvk_bc_emu.h
+@@ -23,11 +23,11 @@
+  *
+  *  BC1-BC3 in hardware (Mali-G52, MediaTek G76): BC4-BC7 only
+  *    BC4_UNORM -> BC3 (the BC4 block is BC3's alpha half; the view swizzles R <- A)
+- *    BC5_UNORM -> EAC_R11G11 (re-encoded per channel)
++ *    BC5_UNORM -> R8G8_UNORM
+  *
+  *  no BC decoder at all (Exynos 9820's Mali-G76): every BC format
+  *    BC1, BC2, BC3 -> ASTC 4x4 (repacked: BC1 exact to 2 LSB, BC2/BC3 alpha refit to 4 levels)
+- *    BC4_UNORM     -> EAC_R11, BC5_UNORM -> EAC_R11G11
++ *    BC4_UNORM -> R8_UNORM, BC5_UNORM -> R8G8_UNORM
+  *
+  *  both: BC4/BC5_SNORM -> R8/R8G8_SNORM, BC6H -> R16G16B16A16_SFLOAT, BC7 -> R8G8B8A8 (decoded,
+  *  exact). BC7 does not fit a block format the hardware has: on the blocks of a game, 56% of the
+@@ -56,6 +56,8 @@
+    PANVK_BC_EMU_ASTC,  /* BC1/BC2/BC3/BC7 -> ASTC 4x4 */
+    PANVK_BC_EMU_EAC_R, /* BC4 -> EAC_R11 */
+    PANVK_BC_EMU_UNORM8, /* BC7 -> RGBA8 */
++   PANVK_BC_EMU_R8_UNORM,
++   PANVK_BC_EMU_RG8_UNORM,
+    PANVK_BC_EMU_VARIANT_COUNT,
+ };
+ 
+--- a/src/panfrost/vulkan/panvk_vX_physical_device.c
++++ b/src/panfrost/vulkan/panvk_vX_physical_device.c
+@@ -1479,7 +1479,7 @@
+ 
+    snprintf(properties->driverName, VK_MAX_DRIVER_NAME_SIZE, "panvk");
+    snprintf(properties->driverInfo, VK_MAX_DRIVER_INFO_SIZE,
+-            "Mesa " PACKAGE_VERSION MESA_GIT_SHA1 " (AetherVK 0.7.0)");
++            "Mesa " PACKAGE_VERSION MESA_GIT_SHA1 " (AetherVK 0.7.1)");
+ 
+    /* VK_EXT_physical_device_drm */
+    if (device->drm.primary_rdev) {
+--- a/src/panfrost/vulkan/panvk_bc_emu.c
++++ b/src/panfrost/vulkan/panvk_bc_emu.c
+@@ -42,6 +42,18 @@
+ };
+ static const uint32_t bc_emu_bc3_3d_spv[] = {
+ #include "bc_decoder_bc3_3d_spv.h"
++};
++static const uint32_t bc_emu_r8un_spv[] = {
++#include "bc_decoder_r8un_spv.h"
++};
++static const uint32_t bc_emu_r8un_3d_spv[] = {
++#include "bc_decoder_r8un_3d_spv.h"
++};
++static const uint32_t bc_emu_rg8un_spv[] = {
++#include "bc_decoder_rg8un_spv.h"
++};
++static const uint32_t bc_emu_rg8un_3d_spv[] = {
++#include "bc_decoder_rg8un_3d_spv.h"
+ };
+ static const uint32_t bc_emu_r8sn_spv[] = {
+ #include "bc_decoder_r8sn_spv.h"
+@@ -149,11 +161,12 @@
+          return VK_FORMAT_R8G8B8A8_SRGB;
+       return all ? VK_FORMAT_ASTC_4x4_SRGB_BLOCK : VK_FORMAT_UNDEFINED;
+    case VK_FORMAT_BC4_UNORM_BLOCK:
+-      return all ? VK_FORMAT_EAC_R11_UNORM_BLOCK : VK_FORMAT_BC3_UNORM_BLOCK;
++      /* Avoid fitting the BC alpha palette to a lossy EAC codebook. */
++      return all ? VK_FORMAT_R8_UNORM : VK_FORMAT_BC3_UNORM_BLOCK;
+    case VK_FORMAT_BC4_SNORM_BLOCK:
+       return VK_FORMAT_R8_SNORM;
+    case VK_FORMAT_BC5_UNORM_BLOCK:
+-      return VK_FORMAT_EAC_R11G11_UNORM_BLOCK;
++      return VK_FORMAT_R8G8_UNORM;
+    case VK_FORMAT_BC5_SNORM_BLOCK:
+       return VK_FORMAT_R8G8_SNORM;
+    case VK_FORMAT_BC6H_UFLOAT_BLOCK:
+@@ -238,6 +251,10 @@
+       return PANVK_BC_EMU_EAC_R;
+    case VK_FORMAT_EAC_R11G11_UNORM_BLOCK:
+       return PANVK_BC_EMU_EAC;
++   case VK_FORMAT_R8_UNORM:
++      return PANVK_BC_EMU_R8_UNORM;
++   case VK_FORMAT_R8G8_UNORM:
++      return PANVK_BC_EMU_RG8_UNORM;
+    case VK_FORMAT_R8_SNORM:
+       return PANVK_BC_EMU_R8_SNORM;
+    case VK_FORMAT_R8G8_SNORM:
+@@ -320,6 +337,7 @@
+       size_t size;
+    } spv[PANVK_BC_EMU_VARIANT_COUNT][2] = {
+       SPV(PANVK_BC_EMU_U32X4, u32x4), SPV(PANVK_BC_EMU_EAC, eac),     SPV(PANVK_BC_EMU_BC3, bc3),
++      SPV(PANVK_BC_EMU_R8_UNORM, r8un), SPV(PANVK_BC_EMU_RG8_UNORM, rg8un),
+       SPV(PANVK_BC_EMU_R8_SNORM, r8sn), SPV(PANVK_BC_EMU_RG8_SNORM, rg8sn),
+       SPV(PANVK_BC_EMU_F16, f16),   SPV(PANVK_BC_EMU_ASTC, astc),
+       SPV(PANVK_BC_EMU_EAC_R, eac_r), SPV(PANVK_BC_EMU_UNORM8, unorm8),
+--- a/src/panfrost/vulkan/panvk_instance.c
++++ b/src/panfrost/vulkan/panvk_instance.c
+@@ -86,7 +86,7 @@
+  __system_property_get("ro.product.device",dev);
+  __system_property_get("ro.board.platform",board);
+  unsigned mask=choose(dev,board,getenv("AETHERVK_PROFILE"),&name);
+- __android_log_print(4,"AetherVK","0.7.0 EXP device=%s board=%s profile=%s added=0x%x effective=0x%llx",dev,board,name,mask,(unsigned long long)(flags|mask));
++ __android_log_print(4,"AetherVK","0.7.1 EXP device=%s board=%s profile=%s added=0x%x effective=0x%llx",dev,board,name,mask,(unsigned long long)(flags|mask));
+  return flags|mask;
+ }
+ #endif
+--- a/src/panfrost/vulkan/panvk_vX_device.c
++++ b/src/panfrost/vulkan/panvk_vX_device.c
+@@ -874,7 +874,7 @@
+    *pDevice = panvk_device_to_handle(device);
+ #ifdef __ANDROID__
+    __android_log_print(ANDROID_LOG_INFO, "AetherVK",
+-                       "0.7.0 vkCreateDevice OK sync=%d no_crc=%d noafbc=%d linear=%d gpu=%s arch=%u ahb_extra=0x%llx",
++                       "0.7.1 vkCreateDevice OK sync=%d no_crc=%d noafbc=%d linear=%d gpu=%s arch=%u ahb_extra=0x%llx",
+                        !!PANVK_DEBUG(SYNC), !!PANVK_DEBUG(NO_CRC),
+                        !!PANVK_DEBUG(NO_AFBC), !!PANVK_DEBUG(LINEAR),
+                        physical_device->vk.properties.deviceName, (unsigned)PAN_ARCH,
+--- a/src/compiler/glsl/bc_decoder.glsl
++++ b/src/compiler/glsl/bc_decoder.glsl
+@@ -72,6 +72,10 @@
+ #elif defined(BC_OUT_RG11B10)
+ /* A B10G11R11_UFLOAT plane, packed here (R in bits 0-10, G 11-21, B 22-31). */
+ layout(set = 0, binding = 1, r32ui) uniform writeonly BC_UIMAGE o_img;
++#elif defined(PANVK_BC4_UNORM)
++layout(set = 0, binding = 1, r8) uniform writeonly BC_IMAGE o_img;
++#elif defined(PANVK_BC5_UNORM)
++layout(set = 0, binding = 1, rg8) uniform writeonly BC_IMAGE o_img;
+ #elif defined(PANVK_BC4_SNORM)
+ layout(set = 0, binding = 1, r8_snorm) uniform writeonly BC_IMAGE o_img;
+ #elif defined(PANVK_BC5_SNORM)
+@@ -2579,7 +2583,10 @@
+    uvec4 blk = texelFetch(s_blocks, ivec3(c0.x >> 2, c0.y >> 2, c0.z), 0);
+ #endif
+ 
+-#if !defined(PANVK_BC4_SNORM) && !defined(PANVK_BC5_SNORM)
++#if defined(PANVK_BC4_UNORM) || defined(PANVK_BC5_UNORM) || defined(PANVK_BC4_SNORM) || defined(PANVK_BC5_SNORM)
++#define AVK_RGTC
++#endif
++#ifndef AVK_RGTC
+    /* [BCCONTENT]: sample 64 source blocks per dispatch for the content-repeat census.
+     * Unsynchronised reads can show false distinct keys, never false matches. */
+    if (pc.hash_slot >= 0) {
+@@ -2657,20 +2664,25 @@
+    /* BC7 -> BC3: same shape, no endpoint search. See bc_bc3_encode(). */
+    bc7_decode_block(blk);
+    imageStore(o_img, ivec3(c0.x >> 2, c0.y >> 2, c0.z), bc_bc3_encode());
+-#elif defined(PANVK_BC4_SNORM) || defined(PANVK_BC5_SNORM)
++#elif defined(AVK_RGTC)
++#if defined(PANVK_BC4_UNORM) || defined(PANVK_BC5_UNORM)
++   const bool avk_signed = false;
++#else
++   const bool avk_signed = true;
++#endif
+    /* Use the exact storage format of PanVK's hidden plane. */
+    float r[16];
+-   bc_rgtc_block(blk, 0, true, r);
+-#ifdef PANVK_BC5_SNORM
++   bc_rgtc_block(blk, 0, avk_signed, r);
++#if defined(PANVK_BC5_SNORM) || defined(PANVK_BC5_UNORM)
+    float g[16];
+-   bc_rgtc_block(blk, 64, true, g);
++   bc_rgtc_block(blk, 64, avk_signed, g);
+ #endif
+    for (int t = 0; t < 16; t++) {
+       int lx = t & 3, ly = t >> 2;
+       if (bx * 4 + lx >= pc.extent_x || by * 4 + ly >= pc.extent_y)
+          continue;
+       vec4 value = vec4(r[t], 0.0, 0.0, 1.0);
+-#ifdef PANVK_BC5_SNORM
++#if defined(PANVK_BC5_SNORM) || defined(PANVK_BC5_UNORM)
+       value.g = g[t];
+ #endif
+       imageStore(o_img, c0 + ivec3(lx, ly, 0), value);

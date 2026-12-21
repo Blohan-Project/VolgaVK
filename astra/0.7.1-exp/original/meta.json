@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "name": "AetherVK071-EXP",
+  "description": "Mali kbase / BC4 BC5 UNORM direct decode / experimental",
+  "author": "AetherVK",
+  "packageVersion": "0.7.1-exp",
+  "vendor": "Mesa",
+  "driverVersion": "Mesa 27.0.0-devel (AetherVK 0.7.1 EXP)",
+  "minApi": 31,
+  "libraryName": "libvulkan_panfrost.so"
+}
