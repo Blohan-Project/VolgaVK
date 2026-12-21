@@ -16,4 +16,4 @@
 
 ## Обновления Астры
 
-[AetherVK 0.6.7 Diagnostic для Winlator Vortek](astra/0.6.7/README.md) · [История версий](CHANGELOG.md) · [Архив исходников](astra/README.md).
+[AetherVK 0.7.0 EXP для Winlator Vortek](astra/0.7.0-exp/README.md) · [История версий](CHANGELOG.md) · [Архив исходников](astra/README.md).

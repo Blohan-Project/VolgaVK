@@ -1,0 +1,87 @@
+--- a/src/panfrost/vulkan/panvk_instance.c
++++ b/src/panfrost/vulkan/panvk_instance.c
+@@ -59,6 +59,38 @@
+    {NULL, 0},
+ };
+ 
++#ifdef __ANDROID__
++#include <sys/system_properties.h>
++#include <android/log.h>
++#include <stdlib.h>
++static int aether_eq(const char *a,const char *b){
++ if(!a)return 0;
++ while(*a && *a==*b){a++;b++;}
++ return *a==*b;
++}
++static unsigned choose(const char *dev,const char *board,const char *mode,const char **label){
++ unsigned mask=0;
++ if(aether_eq(dev,"shiba")||aether_eq(dev,"husky")){
++   *label="pixel8-noafbc"; mask=16;
++ }else if(aether_eq(dev,"TECNO-LJ9")||aether_eq(dev,"LJ9")||aether_eq(dev,"TECNO-LJ9n")||aether_eq(board,"mt6897")){
++   *label="mt6897-noafbc-no_crc"; mask=16|524288;
++ }else *label="default";
++ if(aether_eq(mode,"base")){*label="base"; mask=0;}
++ if(aether_eq(mode,"diag")){*label="diag"; mask=0x80038;}
++ if(aether_eq(mode,"noafbc")){*label="noafbc"; mask=16;}
++ return mask;
++}
++static uint64_t aether_profile(uint64_t flags){
++ char dev[96],board[96]; const char *name;
++ dev[0]=board[0]=0;
++ __system_property_get("ro.product.device",dev);
++ __system_property_get("ro.board.platform",board);
++ unsigned mask=choose(dev,board,getenv("AETHERVK_PROFILE"),&name);
++ __android_log_print(4,"AetherVK","0.7.0 EXP device=%s board=%s profile=%s added=0x%x effective=0x%llx",dev,board,name,mask,(unsigned long long)(flags|mask));
++ return flags|mask;
++}
++#endif
++
+ uint64_t panvk_debug;
+ 
+ static void
+@@ -66,9 +98,9 @@
+ {
+    panvk_debug =
+       parse_debug_string(os_get_option("PANVK_DEBUG"), panvk_debug_options);
+-   /* AetherVK067: fixed diagnostic profile for Vortek. */
+-   panvk_debug |= PANVK_DEBUG_SYNC | PANVK_DEBUG_NO_CRC |
+-                  PANVK_DEBUG_NO_AFBC | PANVK_DEBUG_LINEAR;
++#ifdef __ANDROID__
++   panvk_debug = aether_profile(panvk_debug);
++#endif
+ }
+ 
+ static void
+--- a/src/panfrost/vulkan/panvk_vX_device.c
++++ b/src/panfrost/vulkan/panvk_vX_device.c
+@@ -874,7 +874,7 @@
+    *pDevice = panvk_device_to_handle(device);
+ #ifdef __ANDROID__
+    __android_log_print(ANDROID_LOG_INFO, "AetherVK",
+-                       "0.6.7 vkCreateDevice OK sync=%d no_crc=%d noafbc=%d linear=%d gpu=%s arch=%u ahb_extra=0x%llx",
++                       "0.7.0 vkCreateDevice OK sync=%d no_crc=%d noafbc=%d linear=%d gpu=%s arch=%u ahb_extra=0x%llx",
+                        !!PANVK_DEBUG(SYNC), !!PANVK_DEBUG(NO_CRC),
+                        !!PANVK_DEBUG(NO_AFBC), !!PANVK_DEBUG(LINEAR),
+                        physical_device->vk.properties.deviceName, (unsigned)PAN_ARCH,
+--- a/src/panfrost/vulkan/panvk_vX_physical_device.c
++++ b/src/panfrost/vulkan/panvk_vX_physical_device.c
+@@ -1479,7 +1479,7 @@
+ 
+    snprintf(properties->driverName, VK_MAX_DRIVER_NAME_SIZE, "panvk");
+    snprintf(properties->driverInfo, VK_MAX_DRIVER_INFO_SIZE,
+-            "Mesa " PACKAGE_VERSION MESA_GIT_SHA1 " (AetherVK 0.6.7)");
++            "Mesa " PACKAGE_VERSION MESA_GIT_SHA1 " (AetherVK 0.7.0)");
+ 
+    /* VK_EXT_physical_device_drm */
+    if (device->drm.primary_rdev) {
+--- a/src/panfrost/vulkan/panvk_android.c
++++ b/src/panfrost/vulkan/panvk_android.c
+@@ -395,7 +395,7 @@
+       AHardwareBuffer_Desc desc;
+       AHardwareBuffer_describe(ahb, &desc);
+       __android_log_print(ANDROID_LOG_ERROR, "AetherVK",
+-                          "0.6.7 AHB import VkResult=%d source=%s size=%ux%u "
++                          "0.7.0 AHB import VkResult=%d source=%s size=%ux%u "
+                           "stride=%u format=%u usage=0x%llx",
+                           (int)result, ahb_info ? "external" : "allocated",
+                           desc.width, desc.height, desc.stride, desc.format,
