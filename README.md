@@ -1,25 +1,47 @@
 # VolgaVK
 
-Экспериментальная сборка Vulkan для Android ARM64 на основе [JimVulkan/mali-panvk](https://github.com/JimVulkan/mali-panvk/commit/f43437501d8cd8c0733327adaf87d818d86ce64b). Профили разработаны для Mali-G615 MC6 и G720 MC8.
+**Experimental Alpha • Android ARM64 • Mali PanVK**
 
-[Сборка](BUILD.md) · [Тест Winlator](smoke/README-RU.txt) · [Лицензии](mali-panvk-main/THIRD_PARTY_NOTICES.md)
+[English](#english) | [Русский](#русский)
 
-## Тестовые сборки VolgaVK
+## English
 
-**VolgaVK 0.7.2A** включает дополнительную инвалидацию кэшей. Исправление артефактов Portal на Mali-G615 пока не подтверждено.
+VolgaVK (formerly AetherVK) is an experimental Android Vulkan driver based on [Mesa PanVK](https://gitlab.freedesktop.org/mesa/mesa) and [JimVulkan/mali-panvk](https://github.com/JimVulkan/mali-panvk). It is not a new Vulkan implementation from scratch, is not Vulkan-conformant, and is not a replacement for the stock Android driver.
 
-**VolgaVK Probe 1.0.1** сравнивает системный Vulkan и встроенный драйвер без ADB. Выберите «Оба», дождитесь END и сохраните отчёт. Для диагностики используйте теги VolgaVK и VolgaVKProbe. Переменная выбора профиля — `VOLGAVK_PROFILE`.
+### Latest experimental build
 
-## Архивные сборки
+- **0.7.2A:** enables additional cache invalidation (`implicit_others_inv`). Fixing Portal's artifacts remains unverified.
+- **Probe 1.0.1:** Android 12+ ARM64 standalone app, no ADB required. Select Both, wait for END and export the report. The probe is an offscreen test with CPU-posted preview, not a Winlator or Vulkan WSI test.
+- Profiles: `VOLGAVK_PROFILE=base|diag|noafbc`; legacy `AETHERVK_PROFILE` is accepted.
 
-В этом дереве сохранены исходники и инструкции ранних версий. Тестовые сборки распространяются отдельно.
+### Installation and development
+- Winlator: import the driver ZIP in the supported Vortek driver menu and restart the container; exact frontend support varies.
+- Probe: install the APK separately. Never overwrite Android's system Vulkan driver.
+- Full current sources: [current/](current/), [build instructions](current/README.md). The historical 0.4 tree remains unchanged.
+- See [compatibility and known issues](COMPATIBILITY.md), [changelog](CHANGELOG.md), and [GitHub Releases](../../releases) for verified packaged files as they become available.
 
-| Тег | Содержание |
-| --- | --- |
-| v0.1 | Android HAL, диагностическое приложение, профиль G720 |
-| v0.3 | G615, режимы ожидания, сравнение вычислений и изображения |
-| v0.4 | Варианты Android, GameHub, X11 и Wayland, тест Direct3D 11 |
+### Attribution and licenses
 
-Теги восстановлены из архивов исходников. Даты коммитов соответствуют импорту. На MT6897 в версии 0.3 вычисления и тестовый кадр прошли проверку, штатный драйвер оказался быстрее. Запуск игры в Winlator на 0.4 ещё не подтверждён.
+Mesa, Panfrost/PanVK, and JimVulkan contributors retain authorship and copyrights. The base is JimVulkan/mali-panvk at `f43437501d8cd8c0733327adaf87d818d86ce64b`. Source files retain their original licenses; much of Mesa is MIT, but individual components carry other licenses. See [third-party notices](mali-panvk-main/THIRD_PARTY_NOTICES.md) and the licenses in the source tree. The two adapted Probe tests derive from [Khronos VK-GL-CTS](https://github.com/KhronosGroup/VK-GL-CTS) (Apache-2.0); running them is not conformance certification.
 
-Для проверки профилей запусти `bash check.sh`. Для отчёта о сбое укажи модель GPU, версию Android, форк эмулятора, драйвер, DXVK и последний успешный шаг теста. Удали личные данные из логов.
+## Русский
+
+VolgaVK (ранее AetherVK) — экспериментальная сборка Vulkan для Android ARM64 на базе Mesa PanVK и JimVulkan/mali-panvk. Это не драйвер с нуля и не сертифицированная реализация Vulkan. Не заменяйте системный драйвер Android.
+
+### Текущая тестовая версия
+
+- **0.7.2A** включает дополнительную инвалидацию кэшей (`implicit_others_inv`); исправление артефактов Portal пока не доказано.
+- **Probe 1.0.1** работает без ADB: выберите «Оба», дождитесь END, сохраните отчёт. Рендер вне экрана и превью через CPU, без проверки Winlator/WSI.
+- Профили: `VOLGAVK_PROFILE=base|diag|noafbc`; старая переменная `AETHERVK_PROFILE` поддерживается для совместимости.
+
+### Использование
+
+Актуальные исходники: [current/](current/), [инструкция сборки](current/README.md). Старое дерево 0.4 сохранено.
+
+Импортируйте ZIP драйвера в меню Vortek совместимого Winlator, перезапустите контейнер. Probe устанавливается отдельным APK. Смотрите [таблицу совместимости и известных проблем](COMPATIBILITY.md), [историю изменений](CHANGELOG.md) и [Releases](../../releases).
+
+Исходная база и авторство: Mesa, Panfrost/PanVK и JimVulkan. Лицензии каждого файла сохранены; [уведомления](mali-panvk-main/THIRD_PARTY_NOTICES.md). Два адаптированных сценария Probe из Khronos VK-GL-CTS используют Apache-2.0, но это не сертификация Vulkan.
+
+### История
+Ранние сборки и инструкции сохранены с исходными названиями. Ветка [astra-0.6-updates](../../tree/astra-0.6-updates) содержит архив обновлений Астры. Старые теги v0.1, v0.3, v0.4 сохранены.
+
