@@ -1,5 +1,10 @@
 # VolgaVK changelog / История версий
 
+## Pixel Start (драйвер 0.7.2A) — 22.12.2026
+
+- Комплект Windows/ADB для установки оригинального Winlator Mali Bionic 1.2.1 и импорта драйвера, с проверкой SHA-256 и локальным отчётом.
+- Исторический диагностический комплект: совместимость Android 17 не подтверждена; Winlator Mali падал до запуска игры. [Исходные скрипты](integrations/pixel/start-072A/).
+
 ## 0.7.2A EXP / Probe 1.0.1
 
 - Project renamed from AetherVK to VolgaVK; diagnostic labels and profile variable renamed with backward compatibility.
