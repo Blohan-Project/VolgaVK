@@ -1,0 +1,1 @@
+export bin=$PWD/android-ndk-r27c/toolchains/llvm/prebuilt/linux-x86_64/bin
