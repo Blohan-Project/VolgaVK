@@ -1,49 +1,37 @@
-# VolgaVK
+# VolgaWin
 
-**Experimental Alpha • Android ARM64 • Mali PanVK**
+**Experimental Winlator-based Android ARM64 emulator with integrated VolgaVK for Mali.**
 
-[English](#english) | [Русский](#русский)
+[English](#english) | [Русский](#русский) | [VolgaVK driver / Драйвер](https://github.com/Blohan-Project/VolgaVK/tree/main)
 
 ## English
 
-VolgaVK (formerly AetherVK) is an experimental Android Vulkan driver based on [Mesa PanVK](https://gitlab.freedesktop.org/mesa/mesa) and [JimVulkan/mali-panvk](https://github.com/JimVulkan/mali-panvk). It is not a new Vulkan implementation from scratch, is not Vulkan-conformant, and is not a replacement for the stock Android driver.
+VolgaWin is the emulator project formerly called VolgaVK Pixel. The goal is a single Winlator-based application for compatible Mali GPUs, with VolgaVK integrated and a choice of graphics paths. The current base is Winlator Mali Bionic 1.2.1. Broad hardware compatibility is a goal, not a confirmed capability.
 
-### Latest experimental build
-
-- **0.7.2A:** enables additional cache invalidation (`implicit_others_inv`). Fixing Portal's artifacts remains unverified.
-- **Probe 1.0.1:** Android 12+ ARM64 standalone app, no ADB required. Select Both, wait for END and export the report. The probe is an offscreen test with CPU-posted preview, not a Winlator or Vulkan WSI test.
-- **[Pixel 0.1](integrations/pixel/0.1/):** experimental Winlator Mali Bionic integration for Pixel (especially Android 17), embeds the same 0.7.2A driver. [APK, Lite and build kit](https://github.com/Blohan-Project/VolgaVK/releases/tag/pixel-v0.1). On-device startup and games are not verified.
-- Profiles: `VOLGAVK_PROFILE=base|diag|noafbc`; legacy `AETHERVK_PROFILE` is accepted.
-
-### Installation and development
-- Winlator: import the driver ZIP in the supported Vortek driver menu and restart the container; exact frontend support varies.
-- Probe: install the APK separately. Never overwrite Android's system Vulkan driver.
-- Full current sources: [current/](current/), [build instructions](current/README.md). The historical 0.4 tree remains unchanged.
-- See [compatibility and known issues](COMPATIBILITY.md), [changelog](CHANGELOG.md), and [GitHub Releases](https://github.com/Blohan-Project/VolgaVK/releases) for verified packaged files as they become available.
-
-### Attribution and licenses
-
-Mesa, Panfrost/PanVK, and JimVulkan contributors retain authorship and copyrights. The base is JimVulkan/mali-panvk at `f43437501d8cd8c0733327adaf87d818d86ce64b`. Source files retain their original licenses; much of Mesa is MIT, but individual components carry other licenses. See [third-party notices](current/mesa/THIRD_PARTY_NOTICES.md) and the licenses in the source tree. The two adapted Probe tests derive from [Khronos VK-GL-CTS](https://github.com/KhronosGroup/VK-GL-CTS) (Apache-2.0); running them is not conformance certification.
+**Latest archived build:** Pixel 0.1, embeds VolgaVK 0.7.2A. [Download APK, Lite kit, and build archive](https://github.com/Blohan-Project/VolgaVK/releases/tag/pixel-v0.1). Existing APK labels, package ID, filenames and tags are unchanged. New emulator development and releases will use this branch.
 
 ## Русский
 
-VolgaVK (ранее AetherVK) — экспериментальная сборка Vulkan для Android ARM64 на базе Mesa PanVK и JimVulkan/mali-panvk. Это не драйвер с нуля и не сертифицированная реализация Vulkan. Не заменяйте системный драйвер Android.
+VolgaWin (ранее VolgaVK Pixel) — отдельное направление развития Winlator с интегрированным Vulkan-драйвером VolgaVK для Mali. Цель — один удобный эмулятор для разных совместимых смартфонов, не только Google Pixel. Это пока эксперимент, а не подтверждённая универсальная сборка.
 
-### Текущая тестовая версия
+### Текущий выпуск
 
-- **0.7.2A** включает дополнительную инвалидацию кэшей (`implicit_others_inv`); исправление артефактов Portal пока не доказано.
-- **Probe 1.0.1** работает без ADB: выберите «Оба», дождитесь END, сохраните отчёт. Рендер вне экрана и превью через CPU, без проверки Winlator/WSI.
-- **[Pixel 0.1](integrations/pixel/0.1/):** тестовый Winlator Mali Bionic с отдельной загрузкой VolgaVK 0.7.2A, прежде всего для Pixel 8 на Android 17. [APK, Lite и комплект сборки](https://github.com/Blohan-Project/VolgaVK/releases/tag/pixel-v0.1). Запуск на телефоне и игры пока не проверены.
-- Профили: `VOLGAVK_PROFILE=base|diag|noafbc`; старая переменная `AETHERVK_PROFILE` поддерживается для совместимости.
+- **Pixel 0.1** на базе Winlator Mali Bionic 1.2.1, встроен VolgaVK 0.7.2A.
+- Wrapper использует штатный Vulkan, Wrapper-v2 — прямую загрузку VolgaVK. Сторонний Adrenotools отключён для проверки гипотезы о SIGILL на Android 17.
+- [Готовый APK, Lite и оригинальный комплект сборки](https://github.com/Blohan-Project/VolgaVK/releases/tag/pixel-v0.1).
+- [Исходники изменений и документация](integrations/pixel/0.1/), [история Pixel Start](integrations/pixel/start-072A/), [CHANGELOG](CHANGELOG.md).
+- Подпись APK и SHA-256 проверены; реальный запуск нового эмулятора, игровые кадры и поддержка страниц 16 КБ не подтверждены. [Совместимость](COMPATIBILITY.md).
 
-### Использование
+### Структура общего репозитория
 
-Актуальные исходники: [current/](current/), [инструкция сборки](current/README.md). Старое дерево 0.4 сохранено.
+| Ветка | Проект |
+|---|---|
+| [main](https://github.com/Blohan-Project/VolgaVK/tree/main) | VolgaVK — драйвер PanVK и диагностический Probe |
+| [volgawin](https://github.com/Blohan-Project/VolgaVK/tree/volgawin) | VolgaWin — Winlator с интегрированным VolgaVK |
+| [astra-0.6-updates](https://github.com/Blohan-Project/VolgaVK/tree/astra-0.6-updates) | История исходных обновлений Астры |
 
-Импортируйте ZIP драйвера в меню Vortek совместимого Winlator, перезапустите контейнер. Probe устанавливается отдельным APK. Смотрите [таблицу совместимости и известных проблем](COMPATIBILITY.md), [историю изменений](CHANGELOG.md) и [Releases](https://github.com/Blohan-Project/VolgaVK/releases).
+Исторический релиз Pixel 0.1 сохранён с оригинальными файлами. Название VolgaWin относится к проекту и будущим выпускам; существующий APK не пересобран и не переименован.
 
-Исходная база и авторство: Mesa, Panfrost/PanVK и JimVulkan. Лицензии каждого файла сохранены; [уведомления](current/mesa/THIRD_PARTY_NOTICES.md). Два адаптированных сценария Probe из Khronos VK-GL-CTS используют Apache-2.0, но это не сертификация Vulkan.
+### Авторство и лицензии / Attribution
 
-### История
-Ранние сборки и инструкции сохранены с исходными названиями. Ветка [astra-0.6-updates](https://github.com/Blohan-Project/VolgaVK/tree/astra-0.6-updates) содержит архив обновлений Астры. Старые теги v0.1, v0.3, v0.4 сохранены.
-
+Based on [Winlator Mali Bionic](https://github.com/GunaCharanTeja/WinlatorMali/tree/bionic-mali-1.2.1), Winlator by BrunoSX, GunaCharanTeja and contributors. The VolgaVK driver is based on Mesa/PanVK and JimVulkan/mali-panvk. Original component licenses and notices are preserved. See [source provenance and limitations](integrations/pixel/0.1/README.md), [original Winlator license](integrations/pixel/0.1/original/LICENSE) and [Mesa notices](current/mesa/THIRD_PARTY_NOTICES.md). The archive contains modified native sources and packaging tools, not the full corresponding source of all upstream APK binaries. Public distribution requires reviewing component licensing and source obligations.
