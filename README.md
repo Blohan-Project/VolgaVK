@@ -8,6 +8,11 @@
 
 VolgaVK (formerly AetherVK) is an experimental Android Vulkan driver based on [Mesa PanVK](https://gitlab.freedesktop.org/mesa/mesa) and [JimVulkan/mali-panvk](https://github.com/JimVulkan/mali-panvk). It is not a new Vulkan implementation from scratch, is not Vulkan-conformant, and is not a replacement for the stock Android driver.
 
+### Projects in this repository
+
+- `main`: VolgaVK driver and Probe.
+- [**VolgaWin**](https://github.com/Blohan-Project/VolgaVK/tree/volgawin): separate development branch for the Winlator-based Mali emulator (formerly Pixel). Existing Pixel releases remain available.
+
 ### Latest experimental build
 
 - **0.7.2A:** enables additional cache invalidation (`implicit_others_inv`). Fixing Portal's artifacts remains unverified.
@@ -28,6 +33,11 @@ Mesa, Panfrost/PanVK, and JimVulkan contributors retain authorship and copyright
 ## Русский
 
 VolgaVK (ранее AetherVK) — экспериментальная сборка Vulkan для Android ARM64 на базе Mesa PanVK и JimVulkan/mali-panvk. Это не драйвер с нуля и не сертифицированная реализация Vulkan. Не заменяйте системный драйвер Android.
+
+### Проекты в репозитории
+
+- `main`: VolgaVK, Vulkan-драйвер и Probe.
+- [**VolgaWin**](https://github.com/Blohan-Project/VolgaVK/tree/volgawin): отдельная ветка Winlator с интегрированным VolgaVK для Mali, ранее VolgaVK Pixel. Старые релизы сохранены.
 
 ### Текущая тестовая версия
 
