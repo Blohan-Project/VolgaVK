@@ -5,20 +5,24 @@ Experimental testing only. A result is specific to the exact package, device, OS
 | Device / GPU | Environment / Среда | Verified / Подтверждено | Current 0.7.2A |
 |---|---|---|---|
 | Pixel 8 / Mali-G715 MC7 | Android 17, native Probe | 0.7.1/Probe 0.9.0: all 11 comparisons within tolerance, BC1–7 passed | Not yet verified on Mali / Не проверено |
+| POCO X6 Pro / MT6897 / Mali-G615 MC6 | Android 17, native Probe 1.0.0 | 22 Dec 2026: driver identifies as PanVK-G615 MC6 072A; 11 frame comparisons, 0/720896 pixels outside tolerance (max channel difference 1); D24S8, D32S8, MSAA 4x, cubemap, dynamic geometry and BC1–7 pass; 0 custom failures/skips | 072A native offscreen PASS; exact renamed Probe 1.0.1 APK and Vulkan Present not verified / Оффскрин пройден; Present и APK 1.0.1 не подтверждены |
 | POCO X6 Pro / MT6897 / Mali-G615 MC6 | Winlator Vortek, DXVK 1.10.3 | Portal started with earlier experimental builds; intermittent stretched triangles and noise, build identity not established in later video | Fix unconfirmed / Исправление не подтверждено |
 | TECNO POVA 7 Ultra 5G / Mali-G615 family | Android | Device/profile candidate | Not tested / Нет теста |
 | POCO X7 Pro | Android | Candidate | Not tested / Нет теста |
 
-### Pixel 0.1 integration / Отдельный Winlator для Pixel
+### VolgaWin (Pixel 0.1) / Отдельный Winlator для Mali
 
 | Environment / Среда | Status / Статус |
 |---|---|
-| Pixel 8 / Android 17 | Earlier Winlator 11.3, Bannerlator and Mali Bionic 1.2.1 SIGILL; modified Pixel 0.1 untested / Выход из SIGILL не подтверждён |
+| Pixel 8 / Android 17 | Pixel 0.1 reached Windows-like desktop on 22 Dec; scrcpy keyboard/mouse issues persist with UHID enabled and relative mouse toggle tried. Gameplay and actual VolgaVK rendering unverified / Рабочий стол запустился, ввод проблемный; игра и DXVK не подтверждены |
+| POCO X6 Pro / VolgaWin Pixel 0.1 | BAT launched, Portal did not launch; other EXEs not tested / BAT запускается, Portal нет; другие EXE не проверялись |
 | Other Mali-based Pixels | Untested / Не проверено |
 | 16 KiB pages | Driver and Wrapper have 4 KiB ELF alignment; not validated / Поддержка не подтверждена |
-| Actual games / DXVK / Present | Untested on Pixel 0.1 / Нет проверки |
+| Actual games / DXVK / Present | No successful game or Present confirmed for Pixel 0.1 / Успешный запуск игры и Present не подтверждены |
 
 [Pixel 0.1 integration details and releases](integrations/pixel/0.1/).
+
+**Probe 1.0.0:** the overall PARTIAL was the stock driver skipping nine unsupported BC tests; the custom driver passed all its graphics tests. Surface CPU post (90/90) is not Vulkan Present. The native 072A result does not establish performance or correctness in Wine/DXVK or a fix for Portal. / PARTIAL относится к девяти неподдерживаемым BC-тестам штатного драйвера; у 072A нет ошибок или пропусков. Вывод через CPU не доказывает Vulkan Present.
 
 ### Known issues / Известные проблемы
 
