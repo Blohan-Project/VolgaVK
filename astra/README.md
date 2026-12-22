@@ -17,3 +17,4 @@
 - [Probe 1.0.0](probe-1.0.0/README.md): диагностика без ADB, последние тесты до переименования.
 - [VolgaVK 0.7.2A / Probe 1.0.1](https://github.com/Blohan-Project/VolgaVK/tree/main/current): полное дерево актуальных исходников.
 - [Stand 0.4.1](stand-0.4.1/README.md): архив отдельного диагностического стенда.
+- [Stand 0.4.2](stand-0.4.2/README.md): архив отдельного диагностического стенда.

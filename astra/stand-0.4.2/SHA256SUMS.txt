@@ -1,0 +1,2 @@
+5a07c889e5d49d182c906a47ac531804e7ca019ded5023edf1ffff230bfa8e72  AetherVK-Stand-0.4.2-source.zip
+383354880a59d071e756d202017928df54fdfb63097d54f1e53b226a08c4bb6c  AetherVK-Stand-0.4.2-arm64.apk
