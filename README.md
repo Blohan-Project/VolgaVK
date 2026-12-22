@@ -15,9 +15,9 @@ VolgaVK (formerly AetherVK) is an experimental Android Vulkan driver based on [M
 
 ### Latest experimental build
 
-- **0.7.2A:** enables additional cache invalidation (`implicit_others_inv`). Fixing Portal's artifacts remains unverified.
+- **0.7.2A:** enables additional cache invalidation (`implicit_others_inv`). Probe 1.0.0 passed the native POCO X6 Pro tests with a driver identifying as 072A. Fixing Portal's artifacts remains unverified.
 - **Probe 1.0.1:** Android 12+ ARM64 standalone app, no ADB required. Select Both, wait for END and export the report. The probe is an offscreen test with CPU-posted preview, not a Winlator or Vulkan WSI test.
-- **[Pixel 0.1](integrations/pixel/0.1/):** experimental Winlator Mali Bionic integration for Pixel (especially Android 17), embeds the same 0.7.2A driver. [APK, Lite and build kit](https://github.com/Blohan-Project/VolgaVK/releases/tag/pixel-v0.1). On-device startup and games are not verified.
+- **[Pixel 0.1](integrations/pixel/0.1/):** experimental Winlator Mali Bionic integration for Pixel (especially Android 17), embeds the same 0.7.2A driver. [APK, Lite and build kit](https://github.com/Blohan-Project/VolgaVK/releases/tag/pixel-v0.1). Pixel 8 reached the guest desktop; no successful game or Vulkan Present confirmed.
 - Profiles: `VOLGAVK_PROFILE=base|diag|noafbc`; legacy `AETHERVK_PROFILE` is accepted.
 
 ### Installation and development
@@ -41,9 +41,9 @@ VolgaVK (ранее AetherVK) — экспериментальная сборк�
 
 ### Текущая тестовая версия
 
-- **0.7.2A** включает дополнительную инвалидацию кэшей (`implicit_others_inv`); исправление артефактов Portal пока не доказано.
+- **0.7.2A** включает дополнительную инвалидацию кэшей (`implicit_others_inv`); Probe 1.0.0 с драйвером 072A прошёл нативные тесты на POCO X6 Pro; исправление артефактов Portal пока не доказано.
 - **Probe 1.0.1** работает без ADB: выберите «Оба», дождитесь END, сохраните отчёт. Рендер вне экрана и превью через CPU, без проверки Winlator/WSI.
-- **[Pixel 0.1](integrations/pixel/0.1/):** тестовый Winlator Mali Bionic с отдельной загрузкой VolgaVK 0.7.2A, прежде всего для Pixel 8 на Android 17. [APK, Lite и комплект сборки](https://github.com/Blohan-Project/VolgaVK/releases/tag/pixel-v0.1). Запуск на телефоне и игры пока не проверены.
+- **[Pixel 0.1](integrations/pixel/0.1/):** тестовый Winlator Mali Bionic с отдельной загрузкой VolgaVK 0.7.2A, прежде всего для Pixel 8 на Android 17. [APK, Lite и комплект сборки](https://github.com/Blohan-Project/VolgaVK/releases/tag/pixel-v0.1). На Pixel 8 открыт рабочий стол контейнера; успешный запуск игры и Vulkan Present не подтверждены.
 - Профили: `VOLGAVK_PROFILE=base|diag|noafbc`; старая переменная `AETHERVK_PROFILE` поддерживается для совместимости.
 
 ### Использование
