@@ -8,7 +8,7 @@
 
 VolgaWin is the emulator project formerly called VolgaVK Pixel. The goal is a single Winlator-based application for compatible Mali GPUs, with VolgaVK integrated and a choice of graphics paths. The current base is Winlator Mali Bionic 1.2.1. Broad hardware compatibility is a goal, not a confirmed capability.
 
-**Latest archived build:** Pixel 0.1, embeds VolgaVK 0.7.2A. [Download APK, Lite kit, and build archive](https://github.com/Blohan-Project/VolgaVK/releases/tag/pixel-v0.1). Existing APK labels, package ID, filenames and tags are unchanged. New emulator development and releases will use this branch.
+**Latest archived build:** Pixel 0.1, embeds VolgaVK 0.7.2A. [Download APK, Lite kit, and build archive](https://github.com/Blohan-Project/VolgaVK/releases/tag/pixel-v0.1). Pixel 8 reached the guest desktop; input problems persist and no successful game or Vulkan Present is confirmed. POCO X6 Pro ran a BAT but not Portal. Existing APK labels, package ID, filenames and tags are unchanged. New emulator development and releases will use this branch.
 
 ## Русский
 
@@ -20,7 +20,7 @@ VolgaWin (ранее VolgaVK Pixel) — отдельное направлени�
 - Wrapper использует штатный Vulkan, Wrapper-v2 — прямую загрузку VolgaVK. Сторонний Adrenotools отключён для проверки гипотезы о SIGILL на Android 17.
 - [Готовый APK, Lite и оригинальный комплект сборки](https://github.com/Blohan-Project/VolgaVK/releases/tag/pixel-v0.1).
 - [Исходники изменений и документация](integrations/pixel/0.1/), [история Pixel Start](integrations/pixel/start-072A/), [CHANGELOG](CHANGELOG.md).
-- Подпись APK и SHA-256 проверены; реальный запуск нового эмулятора, игровые кадры и поддержка страниц 16 КБ не подтверждены. [Совместимость](COMPATIBILITY.md).
+- Подпись APK и SHA-256 проверены. На Pixel 8 открыт рабочий стол контейнера, но ввод через scrcpy остаётся проблемным. На POCO X6 Pro запустился BAT, но не Portal; другие EXE не тестировались. Игровые кадры, Vulkan Present и поддержка страниц 16 КБ не подтверждены. [Совместимость](COMPATIBILITY.md).
 
 ### Структура общего репозитория
 
