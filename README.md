@@ -18,11 +18,11 @@ VolgaVK (formerly AetherVK) is an experimental Android Vulkan driver based on [M
 - Winlator: import the driver ZIP in the supported Vortek driver menu and restart the container; exact frontend support varies.
 - Probe: install the APK separately. Never overwrite Android's system Vulkan driver.
 - Full current sources: [current/](current/), [build instructions](current/README.md). The historical 0.4 tree remains unchanged.
-- See [compatibility and known issues](COMPATIBILITY.md), [changelog](CHANGELOG.md), and [GitHub Releases](../../releases) for verified packaged files as they become available.
+- See [compatibility and known issues](COMPATIBILITY.md), [changelog](CHANGELOG.md), and [GitHub Releases](https://github.com/Blohan-Project/VolgaVK/releases) for verified packaged files as they become available.
 
 ### Attribution and licenses
 
-Mesa, Panfrost/PanVK, and JimVulkan contributors retain authorship and copyrights. The base is JimVulkan/mali-panvk at `f43437501d8cd8c0733327adaf87d818d86ce64b`. Source files retain their original licenses; much of Mesa is MIT, but individual components carry other licenses. See [third-party notices](mali-panvk-main/THIRD_PARTY_NOTICES.md) and the licenses in the source tree. The two adapted Probe tests derive from [Khronos VK-GL-CTS](https://github.com/KhronosGroup/VK-GL-CTS) (Apache-2.0); running them is not conformance certification.
+Mesa, Panfrost/PanVK, and JimVulkan contributors retain authorship and copyrights. The base is JimVulkan/mali-panvk at `f43437501d8cd8c0733327adaf87d818d86ce64b`. Source files retain their original licenses; much of Mesa is MIT, but individual components carry other licenses. See [third-party notices](current/mesa/THIRD_PARTY_NOTICES.md) and the licenses in the source tree. The two adapted Probe tests derive from [Khronos VK-GL-CTS](https://github.com/KhronosGroup/VK-GL-CTS) (Apache-2.0); running them is not conformance certification.
 
 ## Русский
 
@@ -38,10 +38,10 @@ VolgaVK (ранее AetherVK) — экспериментальная сборк�
 
 Актуальные исходники: [current/](current/), [инструкция сборки](current/README.md). Старое дерево 0.4 сохранено.
 
-Импортируйте ZIP драйвера в меню Vortek совместимого Winlator, перезапустите контейнер. Probe устанавливается отдельным APK. Смотрите [таблицу совместимости и известных проблем](COMPATIBILITY.md), [историю изменений](CHANGELOG.md) и [Releases](../../releases).
+Импортируйте ZIP драйвера в меню Vortek совместимого Winlator, перезапустите контейнер. Probe устанавливается отдельным APK. Смотрите [таблицу совместимости и известных проблем](COMPATIBILITY.md), [историю изменений](CHANGELOG.md) и [Releases](https://github.com/Blohan-Project/VolgaVK/releases).
 
-Исходная база и авторство: Mesa, Panfrost/PanVK и JimVulkan. Лицензии каждого файла сохранены; [уведомления](mali-panvk-main/THIRD_PARTY_NOTICES.md). Два адаптированных сценария Probe из Khronos VK-GL-CTS используют Apache-2.0, но это не сертификация Vulkan.
+Исходная база и авторство: Mesa, Panfrost/PanVK и JimVulkan. Лицензии каждого файла сохранены; [уведомления](current/mesa/THIRD_PARTY_NOTICES.md). Два адаптированных сценария Probe из Khronos VK-GL-CTS используют Apache-2.0, но это не сертификация Vulkan.
 
 ### История
-Ранние сборки и инструкции сохранены с исходными названиями. Ветка [astra-0.6-updates](../../tree/astra-0.6-updates) содержит архив обновлений Астры. Старые теги v0.1, v0.3, v0.4 сохранены.
+Ранние сборки и инструкции сохранены с исходными названиями. Ветка [astra-0.6-updates](https://github.com/Blohan-Project/VolgaVK/tree/astra-0.6-updates) содержит архив обновлений Астры. Старые теги v0.1, v0.3, v0.4 сохранены.
 

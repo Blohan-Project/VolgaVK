@@ -11,6 +11,6 @@
 
 ## Prior versions / Ранние версии
 
-[Полная история обновлений Астры](../../blob/astra-0.6-updates/CHANGELOG.md) • [Archive](../../tree/astra-0.6-updates/astra)
+[Полная история обновлений Астры](https://github.com/Blohan-Project/VolgaVK/blob/astra-0.6-updates/CHANGELOG.md) • [Archive](https://github.com/Blohan-Project/VolgaVK/tree/astra-0.6-updates/astra)
 
 
