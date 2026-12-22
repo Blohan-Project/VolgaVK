@@ -3,6 +3,12 @@
 ## Переименование проекта
 AetherVK теперь VolgaVK. История версий, теги и оригинальные исходники сохранены.
 
+## [VolgaVK 0.7.2A / Probe 1.0.1](https://github.com/Blohan-Project/VolgaVK/tree/main/current)
+Полное дерево актуальной сборки в main.
+
+## [AetherVK Probe 1.0.0](astra/probe-1.0.0/README.md)
+Отчёт без ADB, MSAA, depth/stencil, cubemap, два адаптированных CTS теста. Встроенный драйвер 0.7.2A до переименования.
+
 ## [Probe 0.9.0](astra/probe-0.9.0/README.md)
 11 попиксельных сравнений со штатным Vulkan, стресс-сцена с 48 вызовами отрисовки и тесты копирования RGBA8, depth и BC1–3. Прогон AetherVK на Pixel 8 прошёл без ошибок; Winlator не проверялся. Встроен неизменённый драйвер 0.7.1 EXP.
 
