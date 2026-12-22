@@ -1,4 +1,6 @@
-# AetherVK
+# VolgaVK
+
+Ранее проект назывался AetherVK. Старые версии и оригинальные архивы сохраняют свои имена и контрольные суммы.
 
 Экспериментальная сборка Vulkan для Android ARM64 на основе [JimVulkan/mali-panvk](https://github.com/JimVulkan/mali-panvk/commit/f43437501d8cd8c0733327adaf87d818d86ce64b). Профили разработаны для Mali-G615 MC6 и G720 MC8.
 
