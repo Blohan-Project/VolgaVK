@@ -1,8 +1,18 @@
-# AetherVK
+# VolgaVK
 
 Экспериментальная сборка Vulkan для Android ARM64 на основе [JimVulkan/mali-panvk](https://github.com/JimVulkan/mali-panvk/commit/f43437501d8cd8c0733327adaf87d818d86ce64b). Профили разработаны для Mali-G615 MC6 и G720 MC8.
 
 [Сборка](BUILD.md) · [Тест Winlator](smoke/README-RU.txt) · [Лицензии](mali-panvk-main/THIRD_PARTY_NOTICES.md)
+
+## Тестовые сборки VolgaVK
+
+**VolgaVK 0.7.2A** включает дополнительную инвалидацию кэшей. Исправление артефактов Portal на Mali-G615 пока не подтверждено.
+
+**VolgaVK Probe 1.0.1** сравнивает системный Vulkan и встроенный драйвер без ADB. Выберите «Оба», дождитесь END и сохраните отчёт. Для диагностики используйте теги VolgaVK и VolgaVKProbe. Переменная выбора профиля — `VOLGAVK_PROFILE`.
+
+## Архивные сборки
+
+В этом дереве сохранены исходники и инструкции ранних версий. Тестовые сборки распространяются отдельно.
 
 | Тег | Содержание |
 | --- | --- |
