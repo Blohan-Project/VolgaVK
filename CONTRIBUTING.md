@@ -8,7 +8,7 @@ VolgaVK is an experimental alpha based on Mesa PanVK, aiming at usable Mali rend
 - For code changes: use a separate branch; include build or unit-test logs, actual device results when available, and what you did not test. Differentiate offscreen, CPU preview, WSI Present and real games. Don't edit unrelated code or claim conformance.
 - Public alpha priorities: Mali kbase/CSF synchronization, memory/cache coherency, BC format/host-copy regressions, AFBC/gralloc, Android or X11 WSI/Present, DXVK game reproductions, build reproducibility and documentation.
 - Do not send personal information, signing keys, tokenized URLs, proprietary binaries/game assets or entire private logs. See [LICENSES](LICENSES.md) and [SECURITY](SECURITY.md).
-- New upstream-derived patches retain the applicable upstream license; license of separately authored project files must be explicitly established before distribution. Do not apply a blanket license to the repository.
+- New upstream-derived patches retain the applicable upstream license; original project-owned contributions use the scoped MIT LICENSE; imported portions retain their original licenses. Do not apply a blanket license to the repository.
 
 ## По-русски
 

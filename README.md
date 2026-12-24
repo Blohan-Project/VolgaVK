@@ -30,7 +30,7 @@ Contributors are welcome for Android/kbase CSF, cache coherency, AFBC/gralloc, W
 
 `main`: driver, Probe and shared documentation. `volgawin`: emulator integration (former Pixel); `astra-0.6-updates` and `0.5-clean-preview`: preserved historical branches. Old tags and archives retain original names. Experimental releases are prereleases; no new release is implied by a documentation-only update.
 
-The anchored upstream is JimVulkan/mali-panvk commit `f43437501d8cd8c0733327adaf87d818d86ce64b`. The Mesa/Panfrost/PanVK, JimVulkan, Khronos and other contributors retain authorship and copyrights. See [component licenses and attribution](LICENSES.md). No blanket license is asserted for the mixed repository. Public release of historical emulator integrations depends on completing their redistribution and source audit.
+The anchored upstream is JimVulkan/mali-panvk commit `f43437501d8cd8c0733327adaf87d818d86ce64b`. The Mesa/Panfrost/PanVK, JimVulkan, Khronos and other contributors retain authorship and copyrights. See [component licenses and attribution](LICENSES.md). [MIT](LICENSE) applies only to project-owned original portions; there is no blanket license covering the mixed repository. Public release of historical emulator integrations depends on completing their redistribution and source audit.
 
 ## Русский
 
@@ -57,4 +57,4 @@ VolgaVK (ранее AetherVK) — экспериментальный форк Vu
 
 `main` — VolgaVK и Probe; `volgawin` — интеграция VolgaWin; `astra-0.6-updates`, `0.5-clean-preview` — исторические архивы. Старые версии и теги не переписываются. Релизы экспериментальные. Документация не означает выхода новой версии драйвера.
 
-Авторство и права принадлежат участникам Mesa/Panfrost/PanVK, JimVulkan, Khronos и других upstream-проектов. [Карта лицензий](LICENSES.md).
+[MIT](LICENSE) распространяется только на оригинальные части проекта. Чужие файлы сохраняют собственные лицензии. Авторство и права принадлежат участникам Mesa/Panfrost/PanVK, JimVulkan, Khronos и других upstream-проектов. [Карта лицензий](LICENSES.md).

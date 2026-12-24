@@ -1,5 +1,9 @@
 # VolgaVK changelog / История версий
 
+## Лицензирование — 24.12.2026
+
+- Владелец утвердил MIT для оригинального кода проекта. Добавлены LICENSE с ограниченной областью и notice для будущих сборок Probe; чужие лицензии и архивные бинарники не изменены.
+
 ## Documentation / Подготовка публичной альфы — 24.12.2026
 
 - Bilingual onboarding for device testers and developers, compatibility evidence, reproducible reporting, build instructions and component license map.
