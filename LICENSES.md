@@ -1,6 +1,6 @@
 # Component licenses and attribution / Лицензии и авторство
 
-The repository is a mixed collection of source and experimental archives. There is no single project-wide license covering all components. The original per-file licenses and notices apply. This inventory documents confirmed notices and outstanding release-review items; it is not permission to redistribute every historical APK or archive.
+The repository is a mixed collection of source and experimental archives. The project-owned original portions are licensed MIT under the scoped [LICENSE](LICENSE). There is no single project-wide license covering all components. The original per-file licenses and notices apply. This inventory documents confirmed notices and outstanding release-review items; it is not permission to redistribute every historical APK or archive.
 
 | Component | Provenance / original license references |
 |---|---|
@@ -8,7 +8,7 @@ The repository is a mixed collection of source and experimental archives. There 
 | Android gralloc headers / LLVM | AOSP Apache-2.0 and libc++ Apache-2.0 with LLVM exception; [import notices](current/mesa/android/gralloc/NOTICE.md). |
 | Linked driver dependencies | Standalone driver notices identify libdrm (MIT), zlib (Zlib), and other dependencies by build target. See [third-party notices](current/mesa/THIRD_PARTY_NOTICES.md); preserve accompanying license texts in packages. |
 | Probe tests | Two Khronos [VK-GL-CTS](https://github.com/KhronosGroup/VK-GL-CTS) Amber tests, `atomic_barrier_sum_small.amber`, `read_xor64.amber` (upstream workgroup_size_64.amber): Apache-2.0, original copyright headers retained. [Probe readme](current/probe/README.txt), [assets](current/probe/assets/). No Vulkan conformance claim. |
-| Original project-specific Probe code/scripts/docs | License for separately authored portions must be confirmed by rights holders before public distribution. Do not implicitly relicense Mesa, Khronos or other imported files. |
+| Original project-specific Probe code/scripts/docs | MIT for original portions authorized by their rights holders: [LICENSE](LICENSE), [Probe notice for future packages](current/probe/assets/VolgaVK-MIT.txt). Third-party and per-file licenses unchanged; historical release files unchanged. |
 | VolgaWin / Winlator Mali Bionic 1.2.1 | [GunaCharanTeja/WinlatorMali](https://github.com/GunaCharanTeja/WinlatorMali/tree/bionic-mali-1.2.1), BrunoSX original MIT notice [archived LICENSE](integrations/pixel/0.1/original/LICENSE). Does not cover every linked or bundled component; historical snapshot is distinct from current upstream. |
 | PRoot, talloc, patchelf, ZeroFG, SwiftShader-derived decoder | PRoot GPL-2.0-or-later ([COPYING](integrations/pixel/0.1/original/work/cpp/proot/src/COPYING)); talloc LGPL-3.0-or-later, patchelf GPL-3.0-or-later, glibc elf.h LGPL-2.1-or-later, ZeroFG Apache-2.0 ([LICENSE](integrations/pixel/0.1/original/work/cpp/zerofg/LICENSE)); SwiftShader BC decoder attribution and Apache-2.0 notice require review. Preserve individual source headers; supply applicable license texts and corresponding source/relink information before redistribution. |
 | Historical build/runtime assets (Wine, Box64/FEX, Wrapper, Java/Dex, other components) | Exact component inventory, versions, corresponding source, notices and redistribution permissions remain unverified for the full VolgaWin APK and older archives. See [integration notes](integrations/pixel/0.1/). |
@@ -16,10 +16,10 @@ The repository is a mixed collection of source and experimental archives. There 
 ## Release gate / Условия публикации
 
 - Do not release all historical branches, tags and uploaded binaries solely because current Mesa has an MIT license. Repository visibility affects all branches and release files.
-- Confirm rights/license of new project-specific code, preserve licenses and copyright notices. Obtain exact corresponding source and notices for every distributed copyleft component, and resolve historical archive provenance.
+- The project owner approved MIT for original project-owned portions on 24 December 2026. Preserve third-party and per-file licenses and copyright notices. Obtain exact corresponding source and notices for every distributed copyleft component, and resolve historical archive provenance.
 - A clean driver-only snapshot and fully licensed Probe can be evaluated independently; it does not automatically authorize distribution of Winlator archives. Original history and artifacts must not be rewritten to conceal missing provenance.
 
-Авторство Mesa, Panfrost/PanVK, JimVulkan, Khronos, BrunoSX, WinlatorMali и всех остальных авторов сохраняется. Лицензия отдельных файлов может отличаться от MIT. Нельзя обещать полноту лицензирования APK VolgaWin до проверки состава, полного соответствующего исходного кода, текстов лицензий и разрешений на распространение. Отдельно нужно согласовать лицензию собственного кода Probe и скриптов. 
+Авторство Mesa, Panfrost/PanVK, JimVulkan, Khronos, BrunoSX, WinlatorMali и всех остальных авторов сохраняется. Лицензия отдельных файлов может отличаться от MIT. Нельзя обещать полноту лицензирования APK VolgaWin до проверки состава, полного соответствующего исходного кода, текстов лицензий и разрешений на распространение. Владелец согласовал MIT для собственного оригинального кода, скриптов и документации 24 декабря 2026 года; чужие части остаются под своими лицензиями. 
 
 ## Verified upstream anchors / Проверенные первоисточники
 
