@@ -41,3 +41,7 @@ The driver library is omitted from Git; obtain it from your own build or the mat
 The [historical integration instructions](integrations/pixel/0.1/) describe Pixel 0.1. They are archived, not an independently verified build recipe. The original pack.py has a known missing license-file path; upstream Java/Dex/runtime binaries are not full corresponding sources. Do not distribute or claim reproducibility pending the licensing/source review.
 
 Интеграция VolgaWin находится в ветке `volgawin`. Не используйте исторический APK как рекомендуемый публичный релиз драйвера. Самостоятельная пересборка не подтверждена.
+
+## Historical 0.4 build / Архивная инструкция 0.4
+
+The old instruction, unchanged, is preserved in [docs/HISTORICAL_BUILD_0.4.md](docs/HISTORICAL_BUILD_0.4.md); it is not for 0.7.2A.
