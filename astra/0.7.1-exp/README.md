@@ -8,4 +8,4 @@ Probe 0.8.1 добавляет проверку всех селекторов BC
 
 В Git сохранены исходный патч, код Probe и вспомогательные файлы без изменений. Полное дерево Mesa и готовые сборки остаются в исходной поставке; отчёты тестеров и ключи не включены.
 
-[Архив исходников](https://chatgpt.com/library?file_id=libfile_fde3_f-3c182f9050548191a2ade22b3b858cbe_99f67d6c0f4081919123e26715bb0dea&account_id=personal) · [Драйвер для Vortek](https://chatgpt.com/library?file_id=libfile_fde3_f-18296eea94a881918b99c2a0fd6846ae_99f67d6c0f4081919123e26715bb0dea&account_id=personal) · [Probe APK](https://chatgpt.com/library?file_id=libfile_fde3_f-2214c895cb00819180de8f44d5b3f643_99f67d6c0f4081919123e26715bb0dea&account_id=personal) · [Probe для ADB на Windows](https://chatgpt.com/library?file_id=libfile_fde3_f-0199d9ce301c81918301d82e402c2acf_99f67d6c0f4081919123e26715bb0dea&account_id=personal) · [SHA-256](SHA256SUMS.txt)
+[Сохранённые исходники и патч](original/) · [драйвер для Vortek](https://github.com/Blohan-Project/VolgaVK/releases/tag/v0.7.1-exp) · [Probe APK и Windows ZIP](https://github.com/Blohan-Project/VolgaVK/releases/tag/probe-v0.8.1) · [SHA-256](SHA256SUMS.txt).

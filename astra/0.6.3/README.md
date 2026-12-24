@@ -8,4 +8,4 @@
 
 Исходники в `probe063/`; краткая сборочная инструкция в `BUILD.txt`. Для сборки нужен драйвер из предыдущего обновления: извлеки `libvulkan_panfrost.so` из `AetherVK062.zip` и передай абсолютный путь через `DRIVER` либо положи файл в `vortek062/` рядом с `probe063/`. Заголовки Android-stub и официальный NOTICE требуются из исходников Mesa/AetherVK. Ключи подписи не публикуются.
 
-[Готовый APK в ZIP](https://chatgpt.com/library?file_id=libfile_fde3_f-5175133505ac8191b7bd85c82f9686e5_99f67d6c0f4081919123e26715bb0dea&account_id=personal) · [Оригинальный архив исходников со встроенным драйвером](https://chatgpt.com/library?file_id=libfile_fde3_f-71c73ecb5ed48191a72362c0529cfea2_99f67d6c0f4081919123e26715bb0dea&account_id=personal).
+[APK в ZIP](https://github.com/Blohan-Project/VolgaVK/releases/tag/test-v0.6.3) · [сохранённый исходный код Probe](probe063/) · [инструкция](BUILD.txt). Встроенный драйвер относится к 0.6.2.
