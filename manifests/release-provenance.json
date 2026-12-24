@@ -1,0 +1,1017 @@
+{
+  "schema_version": 1,
+  "checked": "2026-12-24",
+  "repository": "Blohan-Project/VolgaVK",
+  "all_assets_verified_sha256": true,
+  "scope": "Uploaded release assets and available source archives; exact source mapping where verified. No public distribution permission is implied.",
+  "upstream_anchor": "f43437501d8cd8c0733327adaf87d818d86ce64b",
+  "assets": [
+    {
+      "tag": "v0.7.2A",
+      "name": "VolgaVK072A.zip",
+      "size": 4585454,
+      "digest": "sha256:5d951d4a68da0237c4f253eee497d189fbdd98f848a3938e35c2697012ff6844",
+      "notices": [
+        "NOTICE.txt"
+      ],
+      "driver_libraries": [
+        {
+          "path": "libvulkan_panfrost.so",
+          "sha256": "3582b6d9cdfc87a8467198510c85cc0e91baa39e6ec1e5c4bca38cb6326dbb5f"
+        }
+      ],
+      "source": {
+        "ref": "015f918fc65501eccca43f2dab8e493f7f880af9",
+        "path": "current/mesa",
+        "source_archive": "VolgaVK-source.zip",
+        "status": "current_source_verified"
+      },
+      "publication_review": "candidate_current_pair_pending_final_approval"
+    },
+    {
+      "tag": "v0.6.1-archive",
+      "name": "AetherVK06V.zip",
+      "size": 5212027,
+      "digest": "sha256:ed84b4fa7a6c6bc22958b5ac9466b612f4c577ec04c56abff679a07f195a205e",
+      "notices": [
+        "NOTICE.txt"
+      ],
+      "driver_libraries": [
+        {
+          "path": "libvulkan_panfrost.so",
+          "sha256": "f0d56beef4e4d66160a4d2a56c539942403d49a264b9ae5d171a7f937e0c14a0"
+        }
+      ],
+      "source": {
+        "ref": "v0.6.1-archive",
+        "path": "astra/0.6.1-archive",
+        "status": "exact_source_unconfirmed"
+      },
+      "publication_review": "hold_historical_pending_publication_review"
+    },
+    {
+      "tag": "stand-v0.4.2",
+      "name": "AetherVK-Stand-0.4.2-arm64.apk",
+      "size": 5280519,
+      "digest": "sha256:383354880a59d071e756d202017928df54fdfb63097d54f1e53b226a08c4bb6c",
+      "notices": [
+        "assets/NOTICE.txt"
+      ],
+      "driver_libraries": [
+        {
+          "path": "lib/arm64-v8a/libvulkan_panfrost.so",
+          "sha256": "7ed9e4a98d88c18b4e9ea25c22584532336047396bd9f0b240265e2e9c0548d1"
+        }
+      ],
+      "source": {
+        "ref": "stand-v0.4.2",
+        "path": "astra/stand-0.4.2/original",
+        "source_archive": "AetherVK-Stand-0.4.2-source.zip",
+        "status": "source_exact_except_test_log_and_signature"
+      },
+      "publication_review": "hold_historical_pending_publication_review"
+    },
+    {
+      "tag": "stand-v0.4.1",
+      "name": "AetherVK-Stand-0.4.1-arm64.apk",
+      "size": 5276423,
+      "digest": "sha256:5359fed18ee1c95bbaaa16624dae3b1fd629667311359ca35a161b3376d34d84",
+      "notices": [
+        "assets/NOTICE.txt"
+      ],
+      "driver_libraries": [
+        {
+          "path": "lib/arm64-v8a/libvulkan_panfrost.so",
+          "sha256": "7ed9e4a98d88c18b4e9ea25c22584532336047396bd9f0b240265e2e9c0548d1"
+        }
+      ],
+      "source": {
+        "ref": "stand-v0.4.1",
+        "path": "astra/stand-0.4.1/original",
+        "source_archive": "AetherVK-Stand-0.4.1-source.zip",
+        "status": "source_exact_except_test_log_and_signature"
+      },
+      "publication_review": "hold_historical_pending_publication_review"
+    },
+    {
+      "tag": "probe-v1.0.1",
+      "name": "VolgaVK-Probe-101.apk",
+      "size": 4637503,
+      "digest": "sha256:e62f52d5977c9154ec9ead52931a48832da111616a8d58dafec91023d8257073",
+      "notices": [
+        "assets/Apache-2.0.txt",
+        "assets/NOTICE.txt"
+      ],
+      "driver_libraries": [
+        {
+          "path": "lib/arm64-v8a/libvulkan_panfrost.so",
+          "sha256": "3582b6d9cdfc87a8467198510c85cc0e91baa39e6ec1e5c4bca38cb6326dbb5f"
+        }
+      ],
+      "source": {
+        "ref": "015f918fc65501eccca43f2dab8e493f7f880af9",
+        "path": "current/probe",
+        "source_archive": "VolgaVK-source.zip",
+        "status": "current_source_verified"
+      },
+      "publication_review": "candidate_current_pair_pending_final_approval"
+    },
+    {
+      "tag": "probe-v1.0.0",
+      "name": "AetherVK-Probe-100.apk",
+      "size": 4637503,
+      "digest": "sha256:6cfaea85da0e088aa70522556f193bbea6b4ce6d2f6e50aeeda9555a000ec700",
+      "notices": [
+        "assets/Apache-2.0.txt",
+        "assets/NOTICE.txt"
+      ],
+      "driver_libraries": [
+        {
+          "path": "lib/arm64-v8a/libvulkan_panfrost.so",
+          "sha256": "645c9c8e240719742d9343b6ba4eb0c79e8decde530e709d1ba29b21641c5788"
+        }
+      ],
+      "source": {
+        "ref": "probe-v1.0.0",
+        "path": "astra/probe-1.0.0/original",
+        "source_archive": "AetherVK-Probe-100-source.zip",
+        "status": "probe_source_verified_prebranding_icd_exact_source_unconfirmed"
+      },
+      "publication_review": "hold_historical_pending_publication_review"
+    },
+    {
+      "tag": "probe-v1.0.0",
+      "name": "AetherVK072A.zip",
+      "size": 4585501,
+      "digest": "sha256:baddc77452bb5025081f92457aa8a5b32f7bfbdb6bd4a86fce8210abeb22ae6c",
+      "notices": [
+        "NOTICE.txt"
+      ],
+      "driver_libraries": [
+        {
+          "path": "libvulkan_panfrost.so",
+          "sha256": "645c9c8e240719742d9343b6ba4eb0c79e8decde530e709d1ba29b21641c5788"
+        }
+      ],
+      "source": {
+        "ref": "probe-v1.0.0",
+        "path": "astra/probe-1.0.0/original",
+        "source_archive": "AetherVK-Probe-100-source.zip",
+        "status": "probe_source_verified_prebranding_icd_exact_source_unconfirmed"
+      },
+      "publication_review": "hold_historical_pending_publication_review"
+    },
+    {
+      "tag": "pixel-v0.1",
+      "name": "VolgaVK-Pixel-01.apk",
+      "size": 454068132,
+      "digest": "sha256:4eeff20e9b2e3fb965d926d0e763a7423b6c30378aa585403201047246f7fc7d",
+      "notices": [
+        "assets/soundfonts/wt_210k_G_LICENSE.txt",
+        "okhttp3/internal/publicsuffix/NOTICE",
+        "assets/Winlator-LICENSE.txt",
+        "assets/VolgaVK-NOTICE.txt",
+        "assets/ZeroFG-LICENSE.txt"
+      ],
+      "driver_libraries": [
+        {
+          "path": "assets/graphics_driver/wrapper-v2.tzst!usr/lib/libvolga072.so",
+          "sha256": "3582b6d9cdfc87a8467198510c85cc0e91baa39e6ec1e5c4bca38cb6326dbb5f"
+        }
+      ],
+      "source": {
+        "ref": "pixel-v0.1",
+        "path": "integrations/pixel/0.1/original",
+        "source_archive": "VolgaVK-Pixel-build.zip",
+        "status": "incomplete_corresponding_source_and_unverified_redistribution_rights"
+      },
+      "publication_review": "hold_historical_pending_publication_review"
+    },
+    {
+      "tag": "pixel-v0.1",
+      "name": "VolgaVK-Pixel-build.zip",
+      "size": 7336474,
+      "digest": "sha256:947332c7f86019e698f96a176dffe095c986ffef3a2ec7d29ab793977be9e613",
+      "notices": [
+        "work/cpp/zerofg/LICENSE",
+        "work/cpp/proot/src/COPYING",
+        "LICENSE",
+        "VolgaVK072A.zip!NOTICE.txt"
+      ],
+      "driver_libraries": [
+        {
+          "path": "VolgaVK072A.zip!libvulkan_panfrost.so",
+          "sha256": "3582b6d9cdfc87a8467198510c85cc0e91baa39e6ec1e5c4bca38cb6326dbb5f"
+        }
+      ],
+      "source": {
+        "ref": "pixel-v0.1",
+        "path": "integrations/pixel/0.1/original",
+        "source_archive": "VolgaVK-Pixel-build.zip",
+        "status": "incomplete_corresponding_source_and_unverified_redistribution_rights"
+      },
+      "publication_review": "hold_historical_pending_publication_review"
+    },
+    {
+      "tag": "pixel-v0.1",
+      "name": "VolgaVK-Pixel-Lite.zip",
+      "size": 36379525,
+      "digest": "sha256:20c13db6df6d29ffd8c38a8ff6d47980832625b6a5bbb6cca36c529dbdd7092b",
+      "notices": [],
+      "driver_libraries": [],
+      "source": {
+        "ref": "pixel-v0.1",
+        "path": "integrations/pixel/0.1/original",
+        "source_archive": "VolgaVK-Pixel-build.zip",
+        "status": "incomplete_corresponding_source_and_unverified_redistribution_rights"
+      },
+      "publication_review": "hold_historical_pending_publication_review"
+    },
+    {
+      "tag": "pixel-start-072A",
+      "name": "VolgaVK-Pixel-Start.zip",
+      "size": 4472604,
+      "digest": "sha256:88d60eacce30a7211c640b9d967e831c6f96df375514c30bd871c77aa36fe9b5",
+      "notices": [
+        "VolgaVK072A.zip!NOTICE.txt"
+      ],
+      "driver_libraries": [
+        {
+          "path": "VolgaVK072A.zip!libvulkan_panfrost.so",
+          "sha256": "3582b6d9cdfc87a8467198510c85cc0e91baa39e6ec1e5c4bca38cb6326dbb5f"
+        }
+      ],
+      "source": {
+        "ref": "pixel-start-072A",
+        "path": "integrations/pixel/start-072A",
+        "status": "original_integration_scripts_verified"
+      },
+      "publication_review": "hold_historical_pending_publication_review"
+    },
+    {
+      "tag": "v0.7.1-exp",
+      "name": "AetherVK071-EXP.zip",
+      "size": 4585229,
+      "digest": "sha256:3c77630d07ced19f6fff93e9a41cd26c02418e90bc2b425410dbad679599a36f",
+      "notices": [
+        "NOTICE.txt"
+      ],
+      "driver_libraries": [
+        {
+          "path": "libvulkan_panfrost.so",
+          "sha256": "8f414ad413863a7877f6fe5633e5ede52b1076d3e45e6bbe89001d5ae57a61b5"
+        }
+      ],
+      "source": {
+        "ref": "fbfdda799c2c8b6a355e88d6da1f9c6309a0a250",
+        "path": "astra/0.7.1-exp/original",
+        "source_archive": "AetherVK071-Source.zip",
+        "status": "source_archive_verified"
+      },
+      "publication_review": "hold_historical_pending_publication_review"
+    },
+    {
+      "tag": "v0.7.0-exp",
+      "name": "AetherVK070-EXP.zip",
+      "size": 5222946,
+      "digest": "sha256:2d3a7a3a61e632e301eedacd0779f115d6f26c7ea3457a00a7575ea3f71b41b8",
+      "notices": [
+        "NOTICE.txt"
+      ],
+      "driver_libraries": [
+        {
+          "path": "libvulkan_panfrost.so",
+          "sha256": "322ccdda2cd21f04481c0b65a74c4a4fa3dddc1f67e48ec09798b64997ba6718"
+        }
+      ],
+      "source": {
+        "ref": "v0.7.0-exp",
+        "path": "astra/0.7.0-exp/original",
+        "source_archive": "AetherVK070-EXP-source.zip",
+        "status": "binary_profile_experiment_source_and_tools"
+      },
+      "publication_review": "hold_historical_pending_publication_review"
+    },
+    {
+      "tag": "probe-v0.9.0",
+      "name": "AetherVK-Probe-090-Windows.zip",
+      "size": 4502004,
+      "digest": "sha256:1f94c151c0696ed45aeb55db21ec77efa3eb7b01b52aee8c8db25f7ce556f140",
+      "notices": [
+        "AetherVK-Probe-090.apk!assets/NOTICE.txt"
+      ],
+      "driver_libraries": [
+        {
+          "path": "AetherVK-Probe-090.apk!lib/arm64-v8a/libvulkan_panfrost.so",
+          "sha256": "8f414ad413863a7877f6fe5633e5ede52b1076d3e45e6bbe89001d5ae57a61b5"
+        }
+      ],
+      "source": {
+        "ref": "probe-v0.9.0",
+        "path": "astra/probe-0.9.0/original",
+        "source_archive": "AetherVK-Probe-090-source.zip",
+        "status": "probe_source_verified_icd_0.7.1"
+      },
+      "publication_review": "hold_historical_pending_publication_review"
+    },
+    {
+      "tag": "probe-v0.9.0",
+      "name": "AetherVK-Probe-090.apk",
+      "size": 4624996,
+      "digest": "sha256:9fb36a5b752dae0e2106bf9d93f8941dbf2af1a5e3fe50bb4375beaf10e4a683",
+      "notices": [
+        "assets/NOTICE.txt"
+      ],
+      "driver_libraries": [
+        {
+          "path": "lib/arm64-v8a/libvulkan_panfrost.so",
+          "sha256": "8f414ad413863a7877f6fe5633e5ede52b1076d3e45e6bbe89001d5ae57a61b5"
+        }
+      ],
+      "source": {
+        "ref": "probe-v0.9.0",
+        "path": "astra/probe-0.9.0/original",
+        "source_archive": "AetherVK-Probe-090-source.zip",
+        "status": "probe_source_verified_icd_0.7.1"
+      },
+      "publication_review": "hold_historical_pending_publication_review"
+    },
+    {
+      "tag": "probe-v0.8.1",
+      "name": "AetherVK-Probe-081-Windows.zip",
+      "size": 4499291,
+      "digest": "sha256:848229cf6e5cd6800009841f49b14123f2e69a447c7d31635287642e71ccd217",
+      "notices": [
+        "AetherVK-Probe-081.apk!assets/NOTICE.txt"
+      ],
+      "driver_libraries": [
+        {
+          "path": "AetherVK-Probe-081.apk!lib/arm64-v8a/libvulkan_panfrost.so",
+          "sha256": "8f414ad413863a7877f6fe5633e5ede52b1076d3e45e6bbe89001d5ae57a61b5"
+        }
+      ],
+      "source": {
+        "ref": "fbfdda799c2c8b6a355e88d6da1f9c6309a0a250",
+        "path": "astra/0.7.1-exp/original",
+        "source_archive": "AetherVK071-Source.zip",
+        "status": "source_archive_verified"
+      },
+      "publication_review": "hold_historical_pending_publication_review"
+    },
+    {
+      "tag": "probe-v0.8.1",
+      "name": "AetherVK-Probe-081.apk",
+      "size": 4620900,
+      "digest": "sha256:8ee0cdd1d6ea72432b8fd70d4c2a424d4dad568af23fec3f82010747bef46567",
+      "notices": [
+        "assets/NOTICE.txt"
+      ],
+      "driver_libraries": [
+        {
+          "path": "lib/arm64-v8a/libvulkan_panfrost.so",
+          "sha256": "8f414ad413863a7877f6fe5633e5ede52b1076d3e45e6bbe89001d5ae57a61b5"
+        }
+      ],
+      "source": {
+        "ref": "fbfdda799c2c8b6a355e88d6da1f9c6309a0a250",
+        "path": "astra/0.7.1-exp/original",
+        "source_archive": "AetherVK071-Source.zip",
+        "status": "source_archive_verified"
+      },
+      "publication_review": "hold_historical_pending_publication_review"
+    },
+    {
+      "tag": "v0.6.7",
+      "name": "AetherVK067.zip",
+      "size": 5186526,
+      "digest": "sha256:a9a86ea18dc42f8eb512c9e6054daccb5fb55b1587fc122bdee1a8ad97995e9f",
+      "notices": [
+        "NOTICE.txt"
+      ],
+      "driver_libraries": [
+        {
+          "path": "libvulkan_panfrost.so",
+          "sha256": "288fc81c3364836b6ec269720737fa8e208b9e0b3be3fb45a8558eb3c6533fce"
+        }
+      ],
+      "source": {
+        "ref": "v0.6.7",
+        "path": "astra/0.6.7/original",
+        "source_archive": "AetherVK067-source.zip",
+        "status": "anchored_patch_and_original_tools"
+      },
+      "publication_review": "hold_historical_pending_publication_review"
+    },
+    {
+      "tag": "v0.6.6",
+      "name": "AetherVK066.zip",
+      "size": 5185902,
+      "digest": "sha256:d77ec04375f3bd0b1482ca831555862fe488d7fb4437dd52950b3ba1b6132831",
+      "notices": [
+        "NOTICE.txt"
+      ],
+      "driver_libraries": [
+        {
+          "path": "libvulkan_panfrost.so",
+          "sha256": "5b3dac589434a3458a1ad73e3fc607fb82fdfaac8be34dacecd8ca24c5c3dc5b"
+        }
+      ],
+      "source": {
+        "ref": "v0.6.6",
+        "path": "astra/0.6.6/original",
+        "source_archive": "AetherVK066-source.zip",
+        "status": "anchored_patch_and_original_tools"
+      },
+      "publication_review": "hold_historical_pending_publication_review"
+    },
+    {
+      "tag": "v0.6.5",
+      "name": "AetherVK065.zip",
+      "size": 5187911,
+      "digest": "sha256:2aaf672a29f85a6f05e7f72c78f12a76db31a46ff8df80dd15674f04e645f6de",
+      "notices": [
+        "NOTICE.txt"
+      ],
+      "driver_libraries": [
+        {
+          "path": "libvulkan_panfrost.so",
+          "sha256": "d8cb4e8c933504acb88d54fa114614ca469804ea5fb818751efd34ef47e4f3c0"
+        }
+      ],
+      "source": {
+        "ref": "v0.6.5",
+        "path": "astra/0.6.5/original",
+        "source_archive": "AetherVK065-source.zip",
+        "status": "anchored_patch_and_original_tools"
+      },
+      "publication_review": "hold_historical_pending_publication_review"
+    },
+    {
+      "tag": "v0.6.4",
+      "name": "AetherVK064.zip",
+      "size": 5175600,
+      "digest": "sha256:a9db9a8f81f9ca1930362da338e604054586f6546d6edc4fd75ca4d0f4270688",
+      "notices": [
+        "NOTICE.txt"
+      ],
+      "driver_libraries": [
+        {
+          "path": "libvulkan_panfrost.so",
+          "sha256": "949941c3a125898519684b8323712a3c33bdca1cc8398777c3314374f24750b3"
+        }
+      ],
+      "source": {
+        "ref": "v0.6.4",
+        "path": "astra/0.6.4/original",
+        "source_archive": "AetherVK064-source.zip",
+        "status": "anchored_patch_and_original_tools"
+      },
+      "publication_review": "hold_historical_pending_publication_review"
+    },
+    {
+      "tag": "v0.6.2",
+      "name": "AetherVK062.zip",
+      "size": 5175023,
+      "digest": "sha256:30bf8c334dbec26ab61771f8fc1b5bf32256aa8d3718e76a65570bd9848f33ee",
+      "notices": [
+        "NOTICE.txt"
+      ],
+      "driver_libraries": [
+        {
+          "path": "libvulkan_panfrost.so",
+          "sha256": "20583232502c2fde2aa53b3d28d78b5616e1617d5b4d70595620e16535ad7d40"
+        }
+      ],
+      "source": {
+        "ref": "v0.6.2",
+        "path": "astra/0.6.2",
+        "source_archive": "AetherVK062-source.zip",
+        "status": "anchored_patch_and_original_tools"
+      },
+      "publication_review": "hold_historical_pending_publication_review"
+    },
+    {
+      "tag": "v0.6",
+      "name": "AetherVK-0.6-MT6897.zip",
+      "size": 5498862,
+      "digest": "sha256:634827b027ad8b3dc49b41031e45acef03f359c5e65b26572a5390b2496c4e84",
+      "notices": [
+        "NOTICE.txt"
+      ],
+      "driver_libraries": [
+        {
+          "path": "libvulkan_panfrost.so",
+          "sha256": "f99e138d8b0d64f037efaa72351ef4dc1860d66d73b2dbb509520e13db8ff710"
+        }
+      ],
+      "source": {
+        "ref": "v0.6",
+        "path": "astra/0.6",
+        "source_archive": "AetherVK-0.6-MT6897.patch",
+        "status": "anchored_patch"
+      },
+      "publication_review": "hold_historical_pending_publication_review"
+    },
+    {
+      "tag": "v0.6",
+      "name": "AetherVK-Test-0.6-APK.zip",
+      "size": 5128059,
+      "digest": "sha256:895f816d21eb47e0dc5dda085336e1a27b65fdf530ae95c4800ccd2af6505ce6",
+      "notices": [
+        "AetherVK-Test-0.6.apk!assets/NOTICE.txt"
+      ],
+      "driver_libraries": [
+        {
+          "path": "AetherVK-Test-0.6.apk!lib/arm64-v8a/libvulkan_panfrost.so",
+          "sha256": "f0d56beef4e4d66160a4d2a56c539942403d49a264b9ae5d171a7f937e0c14a0"
+        }
+      ],
+      "source": {
+        "ref": "v0.6",
+        "path": "astra/0.6",
+        "status": "test_application_exact_source_and_embedded_0.6.1_driver_unconfirmed"
+      },
+      "publication_review": "hold_historical_pending_publication_review"
+    },
+    {
+      "tag": "test-v0.6.3",
+      "name": "AetherVK-Test-0.6.3-APK.zip",
+      "size": 5133630,
+      "digest": "sha256:17372e374f1d981401f63972f50e3a098848239a563fc10a1dd03f9d36dee591",
+      "notices": [
+        "AetherVK-Test-0.6.3.apk!assets/NOTICE.txt"
+      ],
+      "driver_libraries": [
+        {
+          "path": "AetherVK-Test-0.6.3.apk!lib/arm64-v8a/libvulkan_panfrost.so",
+          "sha256": "20583232502c2fde2aa53b3d28d78b5616e1617d5b4d70595620e16535ad7d40"
+        }
+      ],
+      "source": {
+        "ref": "test-v0.6.3",
+        "path": "astra/0.6.3",
+        "source_archive": "AetherVK-Test-0.6.3-source.zip",
+        "status": "probe_source_verified_icd_0.6.2"
+      },
+      "publication_review": "hold_historical_pending_publication_review"
+    },
+    {
+      "tag": "v0.5-clean",
+      "name": "AetherVK-0.5-clean.zip",
+      "size": 5498336,
+      "digest": "sha256:54f73c30449d59185c30d220c4acbfd68efef97d5aadf93654349a7b6b1718b8",
+      "notices": [
+        "NOTICE.txt"
+      ],
+      "driver_libraries": [
+        {
+          "path": "libvulkan_panfrost.so",
+          "sha256": "e59110c2feeb7d9566afa27ba45b5f17cede72fed6217a48cf3b01ba801e8877"
+        }
+      ],
+      "source": {
+        "ref": "4f6f01270f24c9e0beeca044b140d1161d37dc5b",
+        "path": "archived-patches/0.5-clean-preview/build-kit",
+        "source_archive": "AetherVK-0.5-clean-build.tar.gz",
+        "status": "upstream_exact_patch_scripts_and_hashes"
+      },
+      "publication_review": "hold_historical_pending_publication_review"
+    },
+    {
+      "tag": "v0.4",
+      "name": "AetherVK-0.4-Android.zip",
+      "size": 5212872,
+      "digest": "sha256:84c902254e72a70ec3bb3cab4ccb57ec90ab956d16b654f36273e1c822dca731",
+      "notices": [
+        "NOTICE.txt"
+      ],
+      "driver_libraries": [
+        {
+          "path": "libvulkan_panfrost.so",
+          "sha256": "7ed9e4a98d88c18b4e9ea25c22584532336047396bd9f0b240265e2e9c0548d1"
+        }
+      ],
+      "source": {
+        "ref": "v0.4",
+        "path": "",
+        "source_archive": "AetherVK-0.4-source.zip",
+        "status": "archived_source_exact"
+      },
+      "publication_review": "hold_historical_pending_publication_review"
+    },
+    {
+      "tag": "v0.4",
+      "name": "AetherVK-0.4-D3D11-Test.zip",
+      "size": 6425,
+      "digest": "sha256:472be89fdd3d02302ea4afa7f26cb3050d01cad82dc5f4f0b7329568357a99fd",
+      "notices": [],
+      "driver_libraries": [],
+      "source": {
+        "ref": "v0.4",
+        "path": "",
+        "source_archive": "AetherVK-0.4-source.zip",
+        "status": "archived_source_exact"
+      },
+      "publication_review": "hold_historical_pending_publication_review"
+    },
+    {
+      "tag": "v0.4",
+      "name": "AetherVK-0.4-GameHub.zip",
+      "size": 5212851,
+      "digest": "sha256:8180c0a1b44b758b73b3c926ecf6df16489bb43e666080ef274706482fff04fd",
+      "notices": [
+        "NOTICE.txt"
+      ],
+      "driver_libraries": [
+        {
+          "path": "libvulkan_freedreno.so",
+          "sha256": "7ed9e4a98d88c18b4e9ea25c22584532336047396bd9f0b240265e2e9c0548d1"
+        }
+      ],
+      "source": {
+        "ref": "v0.4",
+        "path": "",
+        "source_archive": "AetherVK-0.4-source.zip",
+        "status": "archived_source_exact"
+      },
+      "publication_review": "hold_historical_pending_publication_review"
+    },
+    {
+      "tag": "v0.4",
+      "name": "AetherVK-0.4-Wayland.zip",
+      "size": 5292653,
+      "digest": "sha256:cb12bb6dfaf801da33128bb49ee5f7f1b78f1c70a381c9ba2a55e070fac9acc9",
+      "notices": [
+        "NOTICE.txt"
+      ],
+      "driver_libraries": [
+        {
+          "path": "libvulkan_freedreno_radv.so",
+          "sha256": "4a2ae4311478ca01bbda2c5dafb9e7a75edf41b568225ab457788436cbc1165b"
+        }
+      ],
+      "source": {
+        "ref": "v0.4",
+        "path": "",
+        "source_archive": "AetherVK-0.4-source.zip",
+        "status": "archived_source_exact"
+      },
+      "publication_review": "hold_historical_pending_publication_review"
+    },
+    {
+      "tag": "v0.4",
+      "name": "AetherVK-0.4-X11.zip",
+      "size": 5500171,
+      "digest": "sha256:184807472dfa9f21cfe14c2763622d5e630999df2ee7da7b0f7aed79a131d333",
+      "notices": [
+        "NOTICE.txt"
+      ],
+      "driver_libraries": [
+        {
+          "path": "libvulkan_panfrost.so",
+          "sha256": "bbddac8095625a13e5e111623c101136139a9a8af39d894a1800566ae03ea5fc"
+        }
+      ],
+      "source": {
+        "ref": "v0.4",
+        "path": "",
+        "source_archive": "AetherVK-0.4-source.zip",
+        "status": "archived_source_exact"
+      },
+      "publication_review": "hold_historical_pending_publication_review"
+    },
+    {
+      "tag": "v0.4",
+      "name": "AetherVK-Test-0.4.apk",
+      "size": 5243586,
+      "digest": "sha256:35527f3dba70861662842c9963cce7e6f27be4feab12a58a3cd43b410881ac3f",
+      "notices": [
+        "assets/NOTICE.txt"
+      ],
+      "driver_libraries": [
+        {
+          "path": "lib/arm64-v8a/libvulkan_panfrost.so",
+          "sha256": "7ed9e4a98d88c18b4e9ea25c22584532336047396bd9f0b240265e2e9c0548d1"
+        }
+      ],
+      "source": {
+        "ref": "v0.4",
+        "path": "",
+        "source_archive": "AetherVK-0.4-source.zip",
+        "status": "archived_source_exact"
+      },
+      "publication_review": "hold_historical_pending_publication_review"
+    },
+    {
+      "tag": "v0.3",
+      "name": "AetherVK-0.3-Mali-Fast.zip",
+      "size": 5212853,
+      "digest": "sha256:8a07761ea959db0b57e8cdb46b78341e5eb243ac1bd7c90523cd8d730ca24b37",
+      "notices": [
+        "NOTICE.txt"
+      ],
+      "driver_libraries": [
+        {
+          "path": "libvulkan_panfrost.so",
+          "sha256": "097117999ab907508192d75cbff04c9384c749f73949cc5aac0c9406eb3da3e1"
+        }
+      ],
+      "source": {
+        "ref": "v0.3",
+        "path": "",
+        "source_archive": "AetherVK-0.3-source.zip",
+        "status": "archived_source_exact"
+      },
+      "publication_review": "hold_historical_pending_publication_review"
+    },
+    {
+      "tag": "v0.3",
+      "name": "AetherVK-0.3-Mali.zip",
+      "size": 5212858,
+      "digest": "sha256:86ea4bbe51f90f2390ed90a62f9d6547fa3068e1fca4b051f6fa94d63610e6ad",
+      "notices": [
+        "NOTICE.txt"
+      ],
+      "driver_libraries": [
+        {
+          "path": "libvulkan_panfrost.so",
+          "sha256": "0d2873c6f9a32520a7f108da1aea4b7a28bee444f7d1343d562d1187cc2d0aab"
+        }
+      ],
+      "source": {
+        "ref": "v0.3",
+        "path": "",
+        "source_archive": "AetherVK-0.3-source.zip",
+        "status": "archived_source_exact"
+      },
+      "publication_review": "hold_historical_pending_publication_review"
+    },
+    {
+      "tag": "v0.3",
+      "name": "AetherVK-Test-0.3.apk",
+      "size": 5243586,
+      "digest": "sha256:e43555f597fd4659892a7f55237356f84c3b0aa5d8deaf7a77b8cd4c643524c3",
+      "notices": [
+        "assets/NOTICE.txt"
+      ],
+      "driver_libraries": [
+        {
+          "path": "lib/arm64-v8a/libvulkan_panfrost.so",
+          "sha256": "0d2873c6f9a32520a7f108da1aea4b7a28bee444f7d1343d562d1187cc2d0aab"
+        }
+      ],
+      "source": {
+        "ref": "v0.3",
+        "path": "",
+        "source_archive": "AetherVK-0.3-source.zip",
+        "status": "archived_source_exact"
+      },
+      "publication_review": "hold_historical_pending_publication_review"
+    },
+    {
+      "tag": "v0.1",
+      "name": "AetherVK-0.1-G720-MC8.zip",
+      "size": 5212404,
+      "digest": "sha256:0d33ba01b7979cb985a18666d6857844297c761546ce020d68e8962bbf40ff5e",
+      "notices": [
+        "NOTICE.txt"
+      ],
+      "driver_libraries": [
+        {
+          "path": "libvulkan_panfrost.so",
+          "sha256": "8fbc5224264086be4f3ae17f0f3b872a511af15b6d1fc5aa0b81e5562c43f91b"
+        }
+      ],
+      "source": {
+        "ref": "v0.1",
+        "path": "",
+        "source_archive": "AetherVK-0.1-source.zip",
+        "status": "archived_source_exact"
+      },
+      "publication_review": "hold_historical_pending_publication_review"
+    },
+    {
+      "tag": "v0.1",
+      "name": "AetherVK-Test-0.1.apk",
+      "size": 5231298,
+      "digest": "sha256:82f1641ab775e5516295ebb2f1cc1defa68855678360bb898f83b46e9cb09d25",
+      "notices": [
+        "assets/NOTICE.txt"
+      ],
+      "driver_libraries": [
+        {
+          "path": "lib/arm64-v8a/libvulkan_panfrost.so",
+          "sha256": "8fbc5224264086be4f3ae17f0f3b872a511af15b6d1fc5aa0b81e5562c43f91b"
+        }
+      ],
+      "source": {
+        "ref": "v0.1",
+        "path": "",
+        "source_archive": "AetherVK-0.1-source.zip",
+        "status": "archived_source_exact"
+      },
+      "publication_review": "hold_historical_pending_publication_review"
+    }
+  ],
+  "source_archives": [
+    {
+      "name": "AetherVK-0.1-source.zip",
+      "ref": "v0.1",
+      "prefix": "",
+      "sha256": "7eea1e5f3d53809f4278616081d2c3c178c2c70b280f5172acca3a685b1354a3",
+      "total": 1763,
+      "exact": 1763,
+      "other": 0,
+      "excluded": [],
+      "unmatched": []
+    },
+    {
+      "name": "AetherVK-0.3-source.zip",
+      "ref": "v0.3",
+      "prefix": "",
+      "sha256": "005343a09eb47cc6c677e71f050b51f83595a8bc3b27cdc97c06991b2062c5b2",
+      "total": 1773,
+      "exact": 1773,
+      "other": 0,
+      "excluded": [],
+      "unmatched": []
+    },
+    {
+      "name": "AetherVK-0.4-source.zip",
+      "ref": "v0.4",
+      "prefix": "",
+      "sha256": "f9a194614a05f4a29665ec9a5764da2db34ad393cda1b34d971f551fb02a36f6",
+      "total": 1776,
+      "exact": 1776,
+      "other": 0,
+      "excluded": [],
+      "unmatched": []
+    },
+    {
+      "name": "AetherVK-Stand-0.4.1-source.zip",
+      "ref": "stand-v0.4.1",
+      "prefix": "astra/stand-0.4.1/original/",
+      "sha256": "8e576926c114cb8efbf5dc7d270e8c5e32deda52e7b025e87612bfd1f04e51eb",
+      "total": 1793,
+      "exact": 1791,
+      "other": 0,
+      "excluded": [
+        "AetherVK-Stand-0.4.1-arm64.apk.idsig",
+        "probe/host-tests/last-host-run.txt"
+      ],
+      "unmatched": []
+    },
+    {
+      "name": "AetherVK-Stand-0.4.2-source.zip",
+      "ref": "stand-v0.4.2",
+      "prefix": "astra/stand-0.4.2/original/",
+      "sha256": "5a07c889e5d49d182c906a47ac531804e7ca019ded5023edf1ffff230bfa8e72",
+      "total": 1796,
+      "exact": 1793,
+      "other": 0,
+      "excluded": [
+        "AetherVK-Stand-0.4.1-arm64.apk.idsig",
+        "AetherVK-Stand-0.4.2-arm64.apk.idsig",
+        "probe/host-tests/last-host-run.txt"
+      ],
+      "unmatched": []
+    },
+    {
+      "name": "AetherVK062-source.zip",
+      "ref": "v0.6.2",
+      "prefix": "astra/0.6.2/",
+      "sha256": "cfb383b910792b436f5e108fb67dcf2b9989871ae79698b142a69d61bb0c8459",
+      "total": 5,
+      "exact": 5,
+      "other": 0,
+      "excluded": [],
+      "unmatched": []
+    },
+    {
+      "name": "AetherVK-Test-0.6.3-source.zip",
+      "ref": "test-v0.6.3",
+      "prefix": "astra/0.6.3/",
+      "sha256": "dd5f120941373ea9ad9b5a1bf55ed8a8e38cf8aac83bfc694f9912a5bd67f124",
+      "total": 23,
+      "exact": 17,
+      "other": 5,
+      "excluded": [
+        "vortek062/libvulkan_panfrost.so"
+      ],
+      "unmatched": []
+    },
+    {
+      "name": "AetherVK064-source.zip",
+      "ref": "v0.6.4",
+      "prefix": "astra/0.6.4/original/",
+      "sha256": "78223f93a9ea907ac3d1970cf11fe17e622fc59faa67b765e4a94b466f9eabb1",
+      "total": 4,
+      "exact": 4,
+      "other": 0,
+      "excluded": [],
+      "unmatched": []
+    },
+    {
+      "name": "AetherVK065-source.zip",
+      "ref": "v0.6.5",
+      "prefix": "astra/0.6.5/original/",
+      "sha256": "e741d44d15865b8259cce9a4d39f862d12753cd87f69efd3392c2ad0db6c1844",
+      "total": 5,
+      "exact": 5,
+      "other": 0,
+      "excluded": [],
+      "unmatched": []
+    },
+    {
+      "name": "AetherVK066-source.zip",
+      "ref": "v0.6.6",
+      "prefix": "astra/0.6.6/original/",
+      "sha256": "4c99b5c2563cc9be8bb5423c185fc5a0be4d8bd937205406fb47d2dcfe54afb4",
+      "total": 10,
+      "exact": 10,
+      "other": 0,
+      "excluded": [],
+      "unmatched": []
+    },
+    {
+      "name": "AetherVK067-source.zip",
+      "ref": "v0.6.7",
+      "prefix": "astra/0.6.7/original/",
+      "sha256": "1b3674b101929a702eb5d89f80e23265eb8ac0d55833fb8104009a7580158133",
+      "total": 10,
+      "exact": 10,
+      "other": 0,
+      "excluded": [],
+      "unmatched": []
+    },
+    {
+      "name": "AetherVK070-EXP-source.zip",
+      "ref": "v0.7.0-exp",
+      "prefix": "astra/0.7.0-exp/original/",
+      "sha256": "e3309e594762f044a55033b39840be899a8b0155d51c6c4dd0d68c1521c8aa99",
+      "total": 9,
+      "exact": 8,
+      "other": 0,
+      "excluded": [
+        "test.log"
+      ],
+      "unmatched": []
+    },
+    {
+      "name": "AetherVK071-Source.zip",
+      "ref": "astra-0.6-updates",
+      "prefix": "astra/0.7.1-exp/original/",
+      "sha256": "bfd99357dd57bb2e0e5ef7b432378af16c5dedc27f8a95cae113af41b12f8f2a",
+      "total": 1778,
+      "exact": 1777,
+      "other": 0,
+      "excluded": [
+        "ht"
+      ],
+      "unmatched": []
+    },
+    {
+      "name": "AetherVK-Probe-090-source.zip",
+      "ref": "probe-v0.9.0",
+      "prefix": "astra/probe-0.9.0/original/",
+      "sha256": "d28f90c9cf83cfd3b1a60345059f3082db4b63fe978a4fd466659c20b881881f",
+      "total": 19,
+      "exact": 18,
+      "other": 0,
+      "excluded": [
+        "lib/arm64-v8a/libvulkan_panfrost.so"
+      ],
+      "unmatched": []
+    },
+    {
+      "name": "AetherVK-Probe-100-source.zip",
+      "ref": "probe-v1.0.0",
+      "prefix": "astra/probe-1.0.0/original/",
+      "sha256": "4d2c16c4d67bf4dea43b0c88130028e32cc043c62283eb631817a97a15b03c80",
+      "total": 29,
+      "exact": 26,
+      "other": 0,
+      "excluded": [
+        "lib/arm64-v8a/libvulkan_panfrost.so",
+        "hostlog",
+        "clog"
+      ],
+      "unmatched": []
+    },
+    {
+      "name": "VolgaVK-source.zip",
+      "ref": "015f918fc65501eccca43f2dab8e493f7f880af9",
+      "prefix": "current/",
+      "sha256": "c44c344cb8fc7256106b39eae14bbbe60a98dd6c40fea527993cb60679a9d91d",
+      "total": 2498,
+      "exact": 2495,
+      "other": 0,
+      "excluded": [
+        "probe/lib/arm64-v8a/libvulkan_panfrost.so",
+        "probe/hostlog",
+        "probe/clog"
+      ],
+      "unmatched": []
+    }
+  ]
+}

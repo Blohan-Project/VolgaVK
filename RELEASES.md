@@ -18,3 +18,9 @@ Verify hash locally: `sha256sum filename` (Linux), or `Get-FileHash filename -Al
 - [All existing prereleases](https://github.com/Blohan-Project/VolgaVK/releases); [CHANGELOG](CHANGELOG.md).
 
 Do not retag old files. Never turn a documentation update into a new driver release. New release metadata must specify source commit, actual build, SHA-256, device evidence and limitations; preserve original upstream attribution.
+
+## Archived source and hash verification / Исходники и проверка архивов
+
+[Source/asset provenance](docs/RELEASE_PROVENANCE.md) · [machine-readable manifest](manifests/release-provenance.json) · [offline verifier](tools/verify_release_assets.py).
+
+`python3 tools/verify_release_assets.py /path/to/downloads --all --crc` checks all original assets together; omit `--all` if you have only the selected package. This does not certify rendering or redistribution permission. Historical VolgaWin runtime and unresolved older source provenance are tracked in [Publication gate](docs/PUBLICATION_GATE.md). No release status or visibility has changed.

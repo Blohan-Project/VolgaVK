@@ -41,3 +41,9 @@ Based on [Winlator Mali Bionic](https://github.com/GunaCharanTeja/WinlatorMali/t
 This is an integration archive/development branch, not a recommended public driver release. Full APK corresponding source, component notices and public redistribution remain unverified. See [LICENSES](LICENSES.md) and [supplemental license texts](licenses/volgawin/). Driver/Probe testing and community contributions are described in [TESTING](TESTING.md), [CONTRIBUTING](CONTRIBUTING.md), and [RELEASES](RELEASES.md). No change in driver performance is claimed.
 
 Ветка содержит историческую интеграцию; полные исходники и права распространения всех APK-компонентов требуют проверки. Для публичных тестов приоритет — VolgaVK и Probe. Игровой Present, стабильность и FPS не подтверждены.
+
+## Release provenance / Проверка источников и релизов
+
+[Release provenance](docs/RELEASE_PROVENANCE.md) records verified original source archives and asset hashes. [Publication gate](docs/PUBLICATION_GATE.md) and [VolgaWin component inventory](docs/VOLGAWIN_COMPONENTS.md) describe unresolved historical distribution constraints. Public repository opening remains subject to owner confirmation; no new driver version is implied.
+
+[Сверка исходников и архивов](docs/RELEASE_PROVENANCE.md), [условия публикации](docs/PUBLICATION_GATE.md) и [состав VolgaWin](docs/VOLGAWIN_COMPONENTS.md). Текущая 0.7.2A/Probe 1.0.1 и исторические сборки различаются по степени проверки; оригинальные теги и бинарники сохранены.
