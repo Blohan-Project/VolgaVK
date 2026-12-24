@@ -5,7 +5,7 @@ Experimental testing only. A result is specific to the exact package, device, OS
 | Device / GPU | Environment / Среда | Verified / Подтверждено | Current 0.7.2A |
 |---|---|---|---|
 | Pixel 8 / Mali-G715 MC7 | Android 17, native Probe | 0.7.1/Probe 0.9.0: all 11 comparisons within tolerance, BC1–7 passed | Not yet verified on Mali / Не проверено |
-| POCO X6 Pro / MT6897 / Mali-G615 MC6 | Android 17, native Probe 1.0.0 | 22 Dec 2026: driver identifies as PanVK-G615 MC6 072A; 11 frame comparisons, 0/720896 pixels outside tolerance (max channel difference 1); D24S8, D32S8, MSAA 4x, cubemap, dynamic geometry and BC1–7 pass; 0 custom failures/skips | 072A native offscreen PASS; exact renamed Probe 1.0.1 APK and Vulkan Present not verified / Оффскрин пройден; Present и APK 1.0.1 не подтверждены |
+| POCO X6 Pro / MT6897 / Mali-G615 MC6 | Android version reported as 17 in Probe 1.0.0 | 22 Dec 2026: driver identifies as PanVK-G615 MC6 072A; 11 frame comparisons, 0/720896 pixels outside tolerance (max channel difference 1); D24S8, D32S8, MSAA 4x, cubemap, dynamic geometry and BC1–7 pass; 0 custom failures/skips | 072A native offscreen PASS; exact renamed Probe 1.0.1 APK and Vulkan Present not verified / Оффскрин пройден; Present и APK 1.0.1 не подтверждены |
 | POCO X6 Pro / MT6897 / Mali-G615 MC6 | Winlator Vortek, DXVK 1.10.3 | Portal started with earlier experimental builds; intermittent stretched triangles and noise, build identity not established in later video | Fix unconfirmed / Исправление не подтверждено |
 | TECNO POVA 7 Ultra 5G / Mali-G615 family | Android | Device/profile candidate | Not tested / Нет теста |
 | POCO X7 Pro | Android | Candidate | Not tested / Нет теста |
@@ -20,7 +20,7 @@ Experimental testing only. A result is specific to the exact package, device, OS
 | 16 KiB pages | Driver and Wrapper have 4 KiB ELF alignment; not validated / Поддержка не подтверждена |
 | Actual games / DXVK / Present | No successful game or Present confirmed for Pixel 0.1 / Успешный запуск игры и Present не подтверждены |
 
-[Pixel 0.1 integration details and releases](integrations/pixel/0.1/).
+[Pixel 0.1 integration details](integrations/pixel/0.1/). Historical VolgaWin bundles have unresolved redistribution/source review; do not treat them as recommended public-alpha downloads.
 
 **Probe 1.0.0:** the overall PARTIAL was the stock driver skipping nine unsupported BC tests; the custom driver passed all its graphics tests. Surface CPU post (90/90) is not Vulkan Present. The native 072A result does not establish performance or correctness in Wine/DXVK or a fix for Portal. / PARTIAL относится к девяти неподдерживаемым BC-тестам штатного драйвера; у 072A нет ошибок или пропусков. Вывод через CPU не доказывает Vulkan Present.
 
@@ -36,3 +36,7 @@ Experimental testing only. A result is specific to the exact package, device, OS
 
 Attach exact driver package/version, device and OS, Winlator and DXVK versions, game and reproduction steps, screenshot/log (remove private data) or exported Probe report. Report expected versus actual result.
 
+
+## Test coverage gaps / Что ещё нужно проверить
+
+Independent reports on different SoCs, Android versions/page sizes, simultaneous in-flight frames, actual Winlator/Vortek + DXVK Present, texture/geometry artifacts in Portal, and comparable repeatable workloads are particularly valuable. Do not infer support for all Mali GPUs from a single G615 result. [Testing instructions](TESTING.md) and [Issue templates](https://github.com/Blohan-Project/VolgaVK/issues/new/choose).

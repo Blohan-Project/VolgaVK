@@ -1,5 +1,9 @@
 # VolgaWin changelog / История версий
 
+## Подготовка документации — 24.12.2026
+
+- Актуализированы условия распространения исторического APK, карта лицензий, инструкция тестирования и ссылка на ветку драйвера. Не новый выпуск. Код, теги, бинарники и видимость не изменены.
+
 ## VolgaWin — 22.12.2026
 
 - Направление VolgaVK Pixel выделено в ветку `volgawin` общего приватного репозитория. Цель: Winlator с интегрированным VolgaVK для совместимых Mali, не только Pixel.
@@ -9,7 +13,7 @@
 
 - Winlator Mali Bionic 1.2.1: отключена сторонняя загрузка через Adrenotools, новый нативный компонент и заглушка; Wrapper-v2 загружает встроенный ICD напрямую, обычный Wrapper сохраняет System.
 - Отдельный пакет com.volgavk.testx; один APK, Lite-дельта для исходного Standard, архив изменённой нативной части и сборочных скриптов.
-- Диагностика локально через ADB. Подпись APK v2, SHA-256, 112 JNI-экспортов, встроенный драйвер и структура Lite проверены; устройство не тестировалось.
+- Диагностика локально через ADB. Подпись APK v2, SHA-256, 112 JNI-экспортов, встроенный драйвер и структура Lite проверены; на момент публикации устройство не тестировалось; позднее достигнут рабочий стол Pixel 8 и запуск BAT на POCO X6 Pro, но не Portal.
 - Ограничение страниц 4 КБ у ICD/Wrapper, 16 КБ не подтверждены. Это новая интеграция, не улучшение рендера или FPS драйвера. [Исходники и результаты проверки](integrations/pixel/0.1/).
 
 ## Pixel Start (драйвер 0.7.2A) — 22.12.2026
@@ -22,9 +26,9 @@
 - Project renamed from AetherVK to VolgaVK; diagnostic labels and profile variable renamed with backward compatibility.
 - Enables `implicit_others_inv` as a cache coherency diagnostic. No verified Portal fix, Vulkan conformance or FPS gain.
 - Probe 1.0.1 embeds exactly the 0.7.2A packaged binary, supports both stock and custom modes, and exports reports without ADB.
-- Includes perspective, blend/depth/discard, texture copying, BC formats, D24S8/D32S8, MSAA, cubemap, render-to-texture, dynamic geometry and two adapted Khronos CTS cases. Software Vulkan tests reported by Astra; latest build still requires Mali validation.
+- Includes perspective, blend/depth/discard, texture copying, BC formats, D24S8/D32S8, MSAA, cubemap, render-to-texture, dynamic geometry and two adapted Khronos CTS cases. Software Vulkan tests reported by Astra; the native 072A offscreen report used Probe 1.0.0; exact Probe 1.0.1 and game Present unverified.
 
-**На русском:** переименование, диагностическая инвалидация кэшей, Probe без ADB. Архивы проверены, встроенная библиотека совпала с драйвером. Полноценного теста новой версии на Mali ещё нет.
+**На русском:** переименование, диагностическая инвалидация кэшей, Probe без ADB. Архивы проверены, встроенная библиотека совпала с драйвером. Оффскрин 072A прошёл на POCO X6 Pro в Probe 1.0.0; точный APK 1.0.1 и игровой Present не подтверждены.
 
 ## Prior versions / Ранние версии
 
