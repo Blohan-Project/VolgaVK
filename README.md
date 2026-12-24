@@ -58,3 +58,9 @@ VolgaVK (ранее AetherVK) — экспериментальный форк Vu
 `main` — VolgaVK и Probe; `volgawin` — интеграция VolgaWin; `astra-0.6-updates`, `0.5-clean-preview` — исторические архивы. Старые версии и теги не переписываются. Релизы экспериментальные. Документация не означает выхода новой версии драйвера.
 
 [MIT](LICENSE) распространяется только на оригинальные части проекта. Чужие файлы сохраняют собственные лицензии. Авторство и права принадлежат участникам Mesa/Panfrost/PanVK, JimVulkan, Khronos и других upstream-проектов. [Карта лицензий](LICENSES.md).
+
+## Release provenance / Проверка источников и релизов
+
+[Release provenance](docs/RELEASE_PROVENANCE.md) records verified original source archives and asset hashes. [Publication gate](docs/PUBLICATION_GATE.md) and [VolgaWin component inventory](docs/VOLGAWIN_COMPONENTS.md) describe unresolved historical distribution constraints. Public repository opening remains subject to owner confirmation; no new driver version is implied.
+
+[Сверка исходников и архивов](docs/RELEASE_PROVENANCE.md), [условия публикации](docs/PUBLICATION_GATE.md) и [состав VolgaWin](docs/VOLGAWIN_COMPONENTS.md). Текущая 0.7.2A/Probe 1.0.1 и исторические сборки различаются по степени проверки; оригинальные теги и бинарники сохранены.
